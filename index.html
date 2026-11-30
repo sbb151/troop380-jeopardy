@@ -10,7 +10,14 @@
 /* =====================================================================
    GAME CONTENT: edit the clues here.
    - "q" is the clue shown to the scouts, "a" is the correct response.
-   - Each category needs exactly 5 clues (top to bottom = low to high).
+   - Each category has 5 slots (top to bottom = low to high value).
+   - QUESTION BANK: each slot holds a list of interchangeable clues in
+     [ square brackets ]. Every new game draws one clue per slot at
+     random and remembers it (in this browser), so the next game uses
+     clues that have not been played yet. With 3 clues in every slot,
+     3 games in a row have no repeats. Add more clues to a slot to get
+     more variety; a slot may also hold a single { q, a } clue.
+   - "final" is a list too: one Final Jeopardy per game.
    - Clues marked  edit: true  are placeholders for you to fill in.
      Daily Doubles never land on them, and the setup screen lists them.
      Delete the  edit: true  once you've written the real clue.
@@ -25,46 +32,166 @@ const GAME = {
       dailyDoubles: 1,
       categories: [
         { name: "Scout Oath & Law", clues: [
-          { q: "Trustworthy, loyal, helpful, friendly… count them all: the Scout Law has this many points.", a: "What is 12?" },
-          { q: "“Be Prepared” is the Scout’s one of these.", a: "What is the Scout motto?" },
-          { q: "“Do a Good Turn Daily” is the Scout’s one of these.", a: "What is the Scout slogan?" },
-          { q: "The Scout Law ends with this word.", a: "What is reverent?" },
-          { q: "The Scout Oath asks you to keep yourself physically strong, mentally awake, and this.", a: "What is morally straight?" }
+          [ // $100
+            { q: "Trustworthy, loyal, helpful, friendly… count them all: the Scout Law has this many points.", a: "What is 12?" },
+            { q: "It’s the very first point of the Scout Law.", a: "What is trustworthy?" },
+            { q: "Scouts shake hands with this hand.", a: "What is the left hand?" }
+          ],
+          [ // $200
+            { q: "“Be Prepared” is the Scout’s one of these.", a: "What is the Scout motto?" },
+            { q: "The Scout sign and the Scout salute both use this many fingers.", a: "What is three?" },
+            { q: "This point of the Scout Law means facing danger and doing what is right even when you are afraid.", a: "What is brave?" }
+          ],
+          [ // $300
+            { q: "“Do a Good Turn Daily” is the Scout’s one of these.", a: "What is the Scout slogan?" },
+            { q: "The Scout Oath begins: “On my honor I will do my best to do my duty to God and” this.", a: "What is my country?" },
+            { q: "The three fingers of the Scout sign stand for the three parts of this.", a: "What is the Scout Oath?" }
+          ],
+          [ // $400
+            { q: "The Scout Law ends with this word.", a: "What is reverent?" },
+            { q: "This point of the Scout Law comes right after “obedient.”", a: "What is cheerful?" },
+            { q: "In the Scout Oath, a Scout promises “to help other people” at these times.", a: "What is at all times?" }
+          ],
+          [ // $500
+            { q: "The Scout Oath asks you to keep yourself physically strong, mentally awake, and this.", a: "What is morally straight?" },
+            { q: "The Outdoor Code ends with a promise to be this, a two-word phrase about protecting natural resources.", a: "What is conservation-minded?" },
+            { q: "This point of the Scout Law sits between “cheerful” and “brave.”", a: "What is thrifty?" }
+          ]
         ]},
         { name: "Ranks & Advancement", clues: [
-          { q: "After you join as a Scout, this is the next rank you earn.", a: "What is Tenderfoot?" },
-          { q: "It’s the highest rank a Scout can earn.", a: "What is Eagle Scout?" },
-          { q: "Star comes right before this rank, and Eagle comes right after it.", a: "What is Life?" },
-          { q: "An Eagle Scout must earn this many merit badges in all.", a: "What is 21?" },
-          { q: "After the Scoutmaster conference, this panel of adults is the last step for each rank.", a: "What is a board of review?" }
+          [ // $100
+            { q: "After you join as a Scout, this is the next rank you earn.", a: "What is Tenderfoot?" },
+            { q: "The first badge a new member earns has the same name as the member.", a: "What is Scout? (the Scout rank)" },
+            { q: "Counting from Scout to Eagle, Scouts BSA has this many ranks.", a: "What is seven?" }
+          ],
+          [ // $200
+            { q: "It’s the highest rank a Scout can earn.", a: "What is Eagle Scout?" },
+            { q: "This rank comes between Tenderfoot and First Class.", a: "What is Second Class?" },
+            { q: "Before each board of review, a Scout sits down for a conference with this adult leader.", a: "Who is the Scoutmaster?" }
+          ],
+          [ // $300
+            { q: "Star comes right before this rank, and Eagle comes right after it.", a: "What is Life?" },
+            { q: "This rank comes right after First Class.", a: "What is Star?" },
+            { q: "After Eagle, extra merit badges earn bronze, gold, and silver awards named for this kind of tree branch.", a: "What are Eagle Palms?" }
+          ],
+          [ // $400
+            { q: "An Eagle Scout must earn this many merit badges in all.", a: "What is 21?" },
+            { q: "A Scout must finish the Eagle requirements before this birthday.", a: "What is the 18th birthday?" },
+            { q: "The Star rank requires this many merit badges.", a: "What is six?" }
+          ],
+          [ // $500
+            { q: "After the Scoutmaster conference, this panel of adults is the last step for each rank.", a: "What is a board of review?" },
+            { q: "A Life Scout must be active in the troop for at least this many months before earning Eagle.", a: "What is six months?" },
+            { q: "The Eagle medal hangs from a ribbon of these three colors.", a: "What are red, white, and blue?" }
+          ]
         ]},
         { name: "Knots & Lashings", clues: [
-          { q: "Right over left, left over right: this knot joins two ropes of the same size.", a: "What is a square knot?" },
-          { q: "This knot makes a fixed loop that won’t slip, which makes it great for rescues.", a: "What is a bowline?" },
-          { q: "This adjustable hitch keeps tent lines tight.", a: "What is a taut-line hitch?" },
-          { q: "A square lashing starts and ends with this hitch.", a: "What is a clove hitch?" },
-          { q: "This hitch starts a diagonal lashing and can be used to drag a log.", a: "What is a timber hitch?" }
+          [ // $100
+            { q: "Right over left, left over right: this knot joins two ropes of the same size.", a: "What is a square knot?" },
+            { q: "Whipping or fusing the end of a rope keeps it from doing this.", a: "What is fraying? (unraveling)" },
+            { q: "Clove, timber, and taut-line are all this kind of knot, which ties a rope to an object.", a: "What is a hitch?" }
+          ],
+          [ // $200
+            { q: "This knot makes a fixed loop that won’t slip, which makes it great for rescues.", a: "What is a bowline?" },
+            { q: "Its name is a number and a fraction: this knot ties a rope to a post, a ring, or a tent loop.", a: "What is two half hitches?" },
+            { q: "Tie a square knot the wrong way and you get this weak knot, named for a grandmother.", a: "What is a granny knot?" }
+          ],
+          [ // $300
+            { q: "This adjustable hitch keeps tent lines tight.", a: "What is a taut-line hitch?" },
+            { q: "This bend joins two ropes of different thicknesses.", a: "What is a sheet bend?" },
+            { q: "This stopper knot at the end of a rope looks like a number.", a: "What is a figure-eight knot?" }
+          ],
+          [ // $400
+            { q: "A square lashing starts and ends with this hitch.", a: "What is a clove hitch?" },
+            { q: "This lashing binds two poles side by side so they can be spread into an A-frame.", a: "What is a shear lashing?" },
+            { q: "Use this lashing when two crossing poles do not touch and need to be pulled together.", a: "What is a diagonal lashing?" }
+          ],
+          [ // $500
+            { q: "This hitch starts a diagonal lashing and can be used to drag a log.", a: "What is a timber hitch?" },
+            { q: "This lashing joins three poles so they can stand on their own.", a: "What is a tripod lashing?" },
+            { q: "In a lashing, wraps go around the poles; these tightening turns go between the poles.", a: "What are fraps? (frapping turns)" }
+          ]
         ]},
         { name: "First Aid & Safety", clues: [
-          { q: "In the water and on the trail, every Scout is paired with one of these.", a: "What is a buddy? (the buddy system)" },
-          { q: "Someone grabbing this part of their body with both hands is the universal sign for choking.", a: "What is the throat?" },
-          { q: "This dangerous drop in body temperature is a real risk on winter campouts.", a: "What is hypothermia?" },
-          { q: "R.I.C.E. for a sprain stands for rest, ice, compression, and this.", a: "What is elevation?" },
-          { q: "To stop serious bleeding, press a clean cloth on the wound and apply this.", a: "What is direct pressure?" }
+          [ // $100
+            { q: "In the water and on the trail, every Scout is paired with one of these.", a: "What is a buddy? (the buddy system)" },
+            { q: "In an emergency, call this three-digit number.", a: "What is 911?" },
+            { q: "Before swimming at camp, every Scout takes this to be classified as a nonswimmer, beginner, or swimmer.", a: "What is the swim test?" }
+          ],
+          [ // $200
+            { q: "Someone grabbing this part of their body with both hands is the universal sign for choking.", a: "What is the throat?" },
+            { q: "Boots that rub your heel on a hike can raise one of these fluid-filled bumps.", a: "What is a blister?" },
+            { q: "Fingers, toes, ears, and noses are most at risk for this cold-weather injury, in which skin freezes.", a: "What is frostbite?" }
+          ],
+          [ // $300
+            { q: "This dangerous drop in body temperature is a real risk on winter campouts.", a: "What is hypothermia?" },
+            { q: "Abdominal thrusts for a choking victim are also known by this name.", a: "What is the Heimlich maneuver?" },
+            { q: "A bee sting can cause this severe allergic reaction, which is treated with an epinephrine auto-injector.", a: "What is anaphylaxis? (anaphylactic shock)" }
+          ],
+          [ // $400
+            { q: "R.I.C.E. for a sprain stands for rest, ice, compression, and this.", a: "What is elevation?" },
+            { q: "In CPR, the C is for cardio, the P is for pulmonary, and the R is for this.", a: "What is resuscitation?" },
+            { q: "An AED is an automated external one of these.", a: "What is a defibrillator?" }
+          ],
+          [ // $500
+            { q: "To stop serious bleeding, press a clean cloth on the wound and apply this.", a: "What is direct pressure?" },
+            { q: "Hot, red skin and confusion on a hot day point to this life-threatening emergency, which is worse than heat exhaustion.", a: "What is heatstroke?" },
+            { q: "A burn that blisters is this degree.", a: "What is second-degree?" }
+          ]
         ]},
         { name: "Juniata Valley Council", clues: [
-          { q: "Our council’s camp just east of State College hosts summer camp and the Klondike Derby.", a: "What is Seven Mountains Scout Camp?" },
-          { q: "Juniata Valley Council’s Order of the Arrow lodge is this one, Lodge 103.", a: "What is Monaken Lodge?" },
-          { q: "The council office is on Taylor Drive in this Mifflin County town.", a: "What is Reedsville?" },
-          { q: "The council’s 2026 spring camporee was held at this historic iron-making village near Howard.", a: "What is Curtin Village?" },
-          { q: "The council serves Blair, Centre, Huntingdon, Mifflin, and this county, which shares the council’s name.", a: "What is Juniata County?" }
+          [ // $100
+            { q: "Our council’s camp just east of State College hosts summer camp and the Klondike Derby.", a: "What is Seven Mountains Scout Camp?" },
+            { q: "The council’s Scout camp is named for this many mountains.", a: "What is seven?" },
+            { q: "The council’s website starts with the letters J-V-C, which stand for this.", a: "What is Juniata Valley Council?" }
+          ],
+          [ // $200
+            { q: "Juniata Valley Council’s Order of the Arrow lodge is this one, Lodge 103.", a: "What is Monaken Lodge?" },
+            { q: "Troop 380 belongs to this district of the council, named for the mountain that overlooks Penn State.", a: "What is the Nittany Mountain District?" },
+            { q: "Besides Cub Scouts and Scouts BSA, councils offer this co-ed program for older teens, built around adventure.", a: "What is Venturing?" }
+          ],
+          [ // $300
+            { q: "The council office is on Taylor Drive in this Mifflin County town.", a: "What is Reedsville?" },
+            { q: "Reedsville, home of the council office, is in this county, whose county seat is Lewistown.", a: "What is Mifflin County?" },
+            { q: "The council takes its name from this river, which flows through Huntingdon and Lewistown on its way to the Susquehanna.", a: "What is the Juniata River?" }
+          ],
+          [ // $400
+            { q: "The council’s 2026 spring camporee was held at this historic iron-making village near Howard.", a: "What is Curtin Village?" },
+            { q: "A 2026 newspaper profile gave this as the council’s age: 15, 115, or 215 years.", a: "What is 115 years?" },
+            { q: "Each spring, troops from across the council camp together and compete in Scout skills at this weekend event.", a: "What is the council camporee?" }
+          ],
+          [ // $500
+            { q: "The council serves Blair, Centre, Huntingdon, Mifflin, and this county, which shares the council’s name.", a: "What is Juniata County?" },
+            { q: "The top professional of a council holds this two-word title, which starts with “Scout.”", a: "What is Scout Executive?" },
+            { q: "Councils raise money each year through this campaign, known as FOS for short.", a: "What is Friends of Scouting?" }
+          ]
         ]},
         { name: "Troop 380", clues: [
-          { q: "Troop 380 meets on this night of the week.", a: "What is Tuesday?" },
-          { q: "About 2,900 door hangers on 17 Boalsburg routes kick off this yearly food drive.", a: "What is Scouting for Food?" },
-          { q: "Every October, the troop holds this contest night, with prizes for the best designs.", a: "What is pumpkin carving night?" },
-          { q: "This service club is Troop 380’s chartering organization.", a: "What is the Harris Township Lions Club?" },
-          { q: "Elected by the scouts, this youth leader runs Troop 380’s meetings and leads the patrol leaders’ council.", a: "Who is the Senior Patrol Leader?" }
+          [ // $100
+            { q: "Troop 380 meets on this night of the week.", a: "What is Tuesday?" },
+            { q: "Many Troop 380 Scouts crossed over from this Cub Scout pack, which shares our number.", a: "What is Pack 380?" },
+            { q: "Troop 380 meets in this village, about three miles east of State College.", a: "What is Boalsburg?" }
+          ],
+          [ // $200
+            { q: "About 2,900 door hangers on 17 Boalsburg routes kick off this yearly food drive.", a: "What is Scouting for Food?" },
+            { q: "Troop 380 hangs Scouting for Food door hangers around Boalsburg alongside this other troop.", a: "What is Troop 328?" },
+            { q: "Devices are encouraged on this one weekend a year, when Scouts set up gaming consoles in a cabin.", a: "What is Electronics Weekend?" }
+          ],
+          [ // $300
+            { q: "Every October, the troop holds this contest night, with prizes for the best designs.", a: "What is pumpkin carving night?" },
+            { q: "On this outing, Scouts bike around State College and order something from every fast food restaurant on the route.", a: "What is the Fast Food Extravaganza?" },
+            { q: "In October 2026, the troop hiked the Billy Yank Trail across this Civil War battlefield.", a: "What is Gettysburg?" }
+          ],
+          [ // $400
+            { q: "This service club is Troop 380’s chartering organization.", a: "What is the Harris Township Lions Club?" },
+            { q: "The troop’s movie night sleepover is held in this Boalsburg building.", a: "What is the Lions Community Building?" },
+            { q: "The troop’s 2027 high adventure trip goes to this Scouting America base in Florida.", a: "What is Sea Base? (Florida Sea Base)" }
+          ],
+          [ // $500
+            { q: "Elected by the scouts, this youth leader runs Troop 380’s meetings and leads the patrol leaders’ council.", a: "Who is the Senior Patrol Leader?" },
+            { q: "Wilderness, the troop’s signature trip, is a week off the grid on the West Branch of this river.", a: "What is the Susquehanna River?" },
+            { q: "The troop backpacks this trail in the Pine Creek area, named for a dark woods.", a: "What is the Black Forest Trail?" }
+          ]
         ]}
       ]
     },
@@ -74,57 +201,182 @@ const GAME = {
       dailyDoubles: 2,
       categories: [
         { name: "Scouting History", clues: [
-          { q: "This British general founded the worldwide Scouting movement.", a: "Who is Robert Baden-Powell?" },
-          { q: "The Boy Scouts of America was incorporated in this year.", a: "What is 1910?" },
-          { q: "In 2025, the BSA started using this new name.", a: "What is Scouting America?" },
-          { q: "Legend says an “Unknown Scout” helped this Chicago publisher through a London fog, inspiring him to bring Scouting to America.", a: "Who is William D. Boyce?" },
-          { q: "Baden-Powell held Scouting’s first experimental camp in 1907 on this English island.", a: "What is Brownsea Island?" }
+          [ // $200
+            { q: "This British general founded the worldwide Scouting movement.", a: "Who is Robert Baden-Powell?" },
+            { q: "Baden-Powell’s 1908 handbook was titled “Scouting for” these.", a: "What is Boys? (Scouting for Boys)" },
+            { q: "In 2021, the magazine Boys’ Life changed its name to this.", a: "What is Scout Life?" }
+          ],
+          [ // $400
+            { q: "The Boy Scouts of America was incorporated in this year.", a: "What is 1910?" },
+            { q: "Girls were first able to join Scouts BSA troops in this year.", a: "What is 2019?" },
+            { q: "The BSA started this program for younger boys in 1930.", a: "What is Cub Scouting? (Cub Scouts)" }
+          ],
+          [ // $600
+            { q: "In 2025, the BSA started using this new name.", a: "What is Scouting America?" },
+            { q: "Scouts from around the world camp together at this event, first held in London in 1920.", a: "What is the World Scout Jamboree?" },
+            { q: "Oilman Waite Phillips donated the land for this Scout ranch in New Mexico.", a: "What is Philmont Scout Ranch?" }
+          ],
+          [ // $800
+            { q: "Legend says an “Unknown Scout” helped this Chicago publisher through a London fog, inspiring him to bring Scouting to America.", a: "Who is William D. Boyce?" },
+            { q: "This American artist painted Scouts for decades on calendars and Boys’ Life covers.", a: "Who is Norman Rockwell?" },
+            { q: "This naturalist and author was the first Chief Scout of the Boy Scouts of America.", a: "Who is Ernest Thompson Seton?" }
+          ],
+          [ // $1000
+            { q: "Baden-Powell held Scouting’s first experimental camp in 1907 on this English island.", a: "What is Brownsea Island?" },
+            { q: "In 1912, this New York Scout became the first Eagle Scout.", a: "Who is Arthur Eldred?" },
+            { q: "This author’s “The Jungle Book” gave Cub Scouting names such as Akela and Baloo.", a: "Who is Rudyard Kipling?" }
+          ]
         ]},
         { name: "Camping & Cooking", clues: [
-          { q: "A map and this tool, both Scout Basic Essentials, help you find your way.", a: "What is a compass?" },
-          { q: "Leave No Trace says to camp at least this many feet from lakes and streams.", a: "What is 200 feet?" },
-          { q: "Coals on the lid and underneath turn this heavy cast-iron pot into a camp oven.", a: "What is a Dutch oven?" },
-          { q: "For First Class, a Scout plans the menu, buys the food, and serves in this role on a campout.", a: "What is the (patrol) cook?" },
-          { q: "To make water safe by boiling, bring it to this kind of boil for one minute.", a: "What is a rolling boil?" }
+          [ // $200
+            { q: "A map and this tool, both Scout Basic Essentials, help you find your way.", a: "What is a compass?" },
+            { q: "Meat and vegetables wrapped in this and set on the coals make a classic campfire dinner.", a: "What is aluminum foil?" },
+            { q: "A graham cracker, chocolate, and a toasted marshmallow make this campfire treat.", a: "What is a s’more?" }
+          ],
+          [ // $400
+            { q: "Leave No Trace says to camp at least this many feet from lakes and streams.", a: "What is 200 feet?" },
+            { q: "To keep food away from animals at night, Scouts hang one of these from a tree.", a: "What is a bear bag?" },
+            { q: "This sheet goes under your tent to keep the floor dry.", a: "What is a ground cloth? (footprint)" }
+          ],
+          [ // $600
+            { q: "Coals on the lid and underneath turn this heavy cast-iron pot into a camp oven.", a: "What is a Dutch oven?" },
+            { q: "A fire needs three things: heat, fuel, and this.", a: "What is oxygen? (air)" },
+            { q: "A Scout must earn this card before carrying a pocketknife.", a: "What is the Totin’ Chip?" }
+          ],
+          [ // $800
+            { q: "For First Class, a Scout plans the menu, buys the food, and serves in this role on a campout.", a: "What is the (patrol) cook?" },
+            { q: "In fire building, tinder comes first, then this pencil-thick material, then fuel wood.", a: "What is kindling?" },
+            { q: "A Scout must earn this card before building and lighting fires.", a: "What is the Firem’n Chit?" }
+          ],
+          [ // $1000
+            { q: "To make water safe by boiling, bring it to this kind of boil for one minute.", a: "What is a rolling boil?" },
+            { q: "This chart tells each patrol member who cooks, who cleans up, and who gets water.", a: "What is a duty roster?" },
+            { q: "Camp dishwashing uses three pots: wash, rinse, and this.", a: "What is sanitize?" }
+          ]
         ]},
         { name: "Nature & Pennsylvania", clues: [
-          { q: "“Leaves of three, let it be” warns you about this plant.", a: "What is poison ivy?" },
-          { q: "Leave No Trace has this many principles.", a: "What is seven?" },
-          { q: "Pennsylvania’s state bird, it “drums” with its wings in the woods.", a: "What is the ruffed grouse?" },
-          { q: "Pennsylvania’s state tree is this evergreen.", a: "What is the eastern hemlock?" },
-          { q: "Penn State’s mascot is this big cat, gone from Pennsylvania’s woods since the 1800s.", a: "What is the mountain lion? (eastern cougar)" }
+          [ // $200
+            { q: "“Leaves of three, let it be” warns you about this plant.", a: "What is poison ivy?" },
+            { q: "Pennsylvania’s state animal is this deer.", a: "What is the white-tailed deer?" },
+            { q: "Finish this Leave No Trace saying: “Pack it in,” this.", a: "What is “pack it out”?" }
+          ],
+          [ // $400
+            { q: "Leave No Trace has this many principles.", a: "What is seven?" },
+            { q: "Pennsylvania’s nickname is this State.", a: "What is the Keystone State?" },
+            { q: "A bull’s-eye rash can be a sign of this disease, spread by ticks.", a: "What is Lyme disease?" }
+          ],
+          [ // $600
+            { q: "Pennsylvania’s state bird, it “drums” with its wings in the woods.", a: "What is the ruffed grouse?" },
+            { q: "Pennsylvania’s state flower is this shrub, which blooms pink and white in the mountains in June.", a: "What is mountain laurel?" },
+            { q: "The two “pointer stars” of the Big Dipper lead to this star.", a: "What is the North Star? (Polaris)" }
+          ],
+          [ // $800
+            { q: "Pennsylvania’s state tree is this evergreen.", a: "What is the eastern hemlock?" },
+            { q: "Pennsylvania’s state insect lights up summer nights.", a: "What is the firefly? (lightning bug)" },
+            { q: "Pennsylvania’s mountains are home to the copperhead and this rattlesnake.", a: "What is the timber rattlesnake?" }
+          ],
+          [ // $1000
+            { q: "Penn State’s mascot is this big cat, gone from Pennsylvania’s woods since the 1800s.", a: "What is the mountain lion? (eastern cougar)" },
+            { q: "Pennsylvania’s state fish is this native trout.", a: "What is the brook trout?" },
+            { q: "In 2019, this giant salamander became Pennsylvania’s state amphibian.", a: "What is the eastern hellbender?" }
+          ]
         ]},
         { name: "Merit Badges & Eagle", clues: [
-          { q: "A merit badge counselor signs this colored card as you finish the badge.", a: "What is the blue card?" },
-          { q: "For Eagle, a Scout can earn Hiking, Cycling, or this merit badge.", a: "What is Swimming?" },
-          { q: "Citizenship in the Community, the Nation, and the World are Eagle-required; this fourth one was added in 2022.", a: "What is Citizenship in Society?" },
-          { q: "Before earning Eagle, a Scout plans and leads this to help the community.", a: "What is the Eagle Scout service project?" },
-          { q: "Covering 50 miles on trail or water over at least five days earns this award.", a: "What is the Fifty-Miler Award?" }
+          [ // $200
+            { q: "A merit badge counselor signs this colored card as you finish the badge.", a: "What is the blue card?" },
+            { q: "Every merit badge patch is this shape.", a: "What is a circle? (round)" },
+            { q: "This registered adult teaches a merit badge and approves the requirements.", a: "Who is a merit badge counselor?" }
+          ],
+          [ // $400
+            { q: "For Eagle, a Scout can earn Hiking, Cycling, or this merit badge.", a: "What is Swimming?" },
+            { q: "Scouts display their merit badges on this, worn over the shoulder.", a: "What is a merit badge sash?" },
+            { q: "Bandages, splints, and CPR are part of this Eagle-required merit badge.", a: "What is First Aid?" }
+          ],
+          [ // $600
+            { q: "Citizenship in the Community, the Nation, and the World are Eagle-required; this fourth one was added in 2022.", a: "What is Citizenship in Society?" },
+            { q: "Of the 21 merit badges for Eagle, this many must come from the Eagle-required list.", a: "What is 14?" },
+            { q: "For this Eagle-required merit badge, a Scout tracks chores at home for 90 days.", a: "What is Family Life?" }
+          ],
+          [ // $800
+            { q: "Before earning Eagle, a Scout plans and leads this to help the community.", a: "What is the Eagle Scout service project?" },
+            { q: "This Eagle-required merit badge calls for 20 nights of camping.", a: "What is Camping?" },
+            { q: "For Eagle, a Scout earns Emergency Preparedness or this water-rescue merit badge.", a: "What is Lifesaving?" }
+          ],
+          [ // $1000
+            { q: "Covering 50 miles on trail or water over at least five days earns this award.", a: "What is the Fifty-Miler Award?" },
+            { q: "For this Eagle-required merit badge, a Scout tracks a budget for 13 weeks.", a: "What is Personal Management?" },
+            { q: "For Eagle, a Scout earns Environmental Science or this merit badge.", a: "What is Sustainability?" }
+          ]
         ]},
         { name: "Boalsburg & Centre County", clues: [
-          { q: "Boalsburg calls itself the birthplace of this holiday.", a: "What is Memorial Day?" },
-          { q: "This state museum in Boalsburg honors Pennsylvania’s soldiers.", a: "What is the Pennsylvania Military Museum?" },
-          { q: "The chapel at the Boal Mansion, brought over from Spain in 1919, is named for this explorer.", a: "Who is Christopher Columbus?" },
-          { q: "By local tradition, Emma Hunter, Sophie Keller, and Elizabeth Meyer decorated soldiers’ graves in Boalsburg Cemetery in this Civil War year.", a: "What is 1864?" },
-          { q: "The old market square at the center of Boalsburg goes by this nickname.", a: "What is the Diamond?" }
+          [ // $200
+            { q: "Boalsburg calls itself the birthplace of this holiday.", a: "What is Memorial Day?" },
+            { q: "Penn State’s main campus is in this town next door to Boalsburg.", a: "What is State College?" },
+            { q: "Boalsburg is named for this family, whose mansion is now a museum.", a: "Who are the Boals? (the Boal family)" }
+          ],
+          [ // $400
+            { q: "This state museum in Boalsburg honors Pennsylvania’s soldiers.", a: "What is the Pennsylvania Military Museum?" },
+            { q: "This mountain overlooking Happy Valley shares its name with Penn State’s lion.", a: "What is Mount Nittany?" },
+            { q: "This Big Ten university, founded in 1855, is Centre County’s largest employer.", a: "What is Penn State?" }
+          ],
+          [ // $600
+            { q: "The chapel at the Boal Mansion, brought over from Spain in 1919, is named for this explorer.", a: "Who is Christopher Columbus?" },
+            { q: "This town is the county seat of Centre County.", a: "What is Bellefonte?" },
+            { q: "This ski area sits on the mountain just outside Boalsburg.", a: "What is Tussey Mountain?" }
+          ],
+          [ // $800
+            { q: "By local tradition, Emma Hunter, Sophie Keller, and Elizabeth Meyer decorated soldiers’ graves in Boalsburg Cemetery in this Civil War year.", a: "What is 1864?" },
+            { q: "Until about 1820, Boalsburg went by this name.", a: "What is Springfield?" },
+            { q: "Visitors tour this Centre County cavern by boat.", a: "What is Penn’s Cave?" }
+          ],
+          [ // $1000
+            { q: "The old market square at the center of Boalsburg goes by this nickname.", a: "What is the Diamond?" },
+            { q: "A shrine in Boalsburg honors this Pennsylvania Army division, known as the Keystone Division.", a: "What is the 28th Infantry Division?" },
+            { q: "This state forest south of Boalsburg is named for the “Father of Forestry” in Pennsylvania.", a: "What is Rothrock State Forest?" }
+          ]
         ]},
         { name: "Seven Mountains & JVC", clues: [
-          { q: "Each January, patrols pull sleds through skill stations at Seven Mountains in this council event.", a: "What is the Klondike Derby?" },
-          { q: "Named for an Eagle Scout and “honorary camp director,” this lodge at Seven Mountains sleeps 40.", a: "What is Kriner Lodge?" },
-          { q: "The campfire circle at Seven Mountains is named for this person.", a: "Who is Don Bailey?" },
-          { q: "A council gives this award, named for a silvery animal, to adult volunteers for distinguished service.", a: "What is the Silver Beaver?" },
-          { q: "Every council has a number; Juniata Valley Council’s is this.", a: "What is 497?" }
+          [ // $200
+            { q: "Each January, patrols pull sleds through skill stations at Seven Mountains in this council event.", a: "What is the Klondike Derby?" },
+            { q: "Along with its lake, Seven Mountains has one of these for swimming.", a: "What is a swimming pool?" },
+            { q: "At the council’s January winter competition, each patrol pushes or pulls one of these between stations.", a: "What is a sled?" }
+          ],
+          [ // $400
+            { q: "Named for an Eagle Scout and “honorary camp director,” this lodge at Seven Mountains sleeps 40.", a: "What is Kriner Lodge?" },
+            { q: "Kriner Lodge sleeps 40 in ten bunk rooms, so each room holds this many.", a: "What is four?" },
+            { q: "The basement of Kriner Lodge is classroom space for this kind of activity: science, technology, engineering, and math.", a: "What is STEM?" }
+          ],
+          [ // $600
+            { q: "The campfire circle at Seven Mountains is named for this person.", a: "Who is Don Bailey?" },
+            { q: "This U.S. highway crosses the Seven Mountains between State College and Lewistown.", a: "What is U.S. Route 322?" },
+            { q: "Seven Mountains Scout Camp is in this county, the same one as Boalsburg.", a: "What is Centre County?" }
+          ],
+          [ // $800
+            { q: "A council gives this award, named for a silvery animal, to adult volunteers for distinguished service.", a: "What is the Silver Beaver?" },
+            { q: "Seven Mountains Scout Camp has its mailing address in this Penns Valley town.", a: "What is Spring Mills?" },
+            { q: "This youth organization, known for its four-leaf clover, also holds a summer camp at Seven Mountains.", a: "What is 4-H?" }
+          ],
+          [ // $1000
+            { q: "Every council has a number; Juniata Valley Council’s is this.", a: "What is 497?" },
+            { q: "Curtin Village, near Howard, grew up around this iron works, named for a bird.", a: "What is Eagle Iron Works?" },
+            { q: "A council is divided into these smaller areas; Troop 380’s is named Nittany Mountain.", a: "What are districts?" }
+          ]
         ]}
       ]
     }
   ],
-  final: {
-    category: "Scouting Honors",
-    q: "Founded on July 16, 1915, at a camp on Treasure Island in the Delaware River, this Scouting honor society now has a lodge in every council.",
-    a: "What is the Order of the Arrow?"
-  }
-};
-</script>
+  final: [
+    { category: "Scouting Honors",
+      q: "Founded on July 16, 1915, at a camp on Treasure Island in the Delaware River, this Scouting honor society now has a lodge in every council.",
+      a: "What is the Order of the Arrow?" },
+    { category: "Scouting Symbols",
+      q: "The three-pointed emblem at the center of the Scout badge, borrowed from the north point of old compasses, goes by this French name.",
+      a: "What is the fleur-de-lis?" },
+    { category: "Scouting in Pennsylvania",
+      q: "The National Scout Jamborees of 1950, 1957, and 1964 were held at this Pennsylvania site, where Washington’s army spent the winter of 1777–78.",
+      a: "What is Valley Forge?" }
+  ]
+};</script>
 <style>
 :root {
   --navy: #050b3a;
@@ -286,6 +538,8 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 1
   animation: rise 0.35s ease;
 }
 @keyframes rise { from { transform: translateY(20px); opacity: 0; } }
+.bank-note { margin-top: 0.8em; font-size: 0.9em; opacity: 0.9; }
+.bank-note button { margin-left: 0.6em; font: inherit; font-size: 0.85em; padding: 0.2em 0.7em; border-radius: 6px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
 .edit-note { color: #111; background: var(--gold); font-weight: 800; padding: 0.3em 0.8em; border-radius: 6px; font-size: clamp(12px, 1.2vw, 20px); }
 .ov-controls { padding: 0 3vw 3vh; display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
 .bigbtn {
@@ -441,6 +695,7 @@ kbd { background: rgba(255,255,255,0.12); border: 1px solid var(--border); borde
         <label><input type="checkbox" id="optSound" checked> Sound effects</label>
       </div>
       <div id="editWarn"></div>
+      <div id="bankInfo"></div>
       <button class="bigbtn" id="startBtn">Start the game &#9654;</button>
       <div style="height:2.4em"></div>
       <h2 style="font-size:22px">Host controls</h2>
@@ -512,7 +767,44 @@ function commit() { save(); render(); }
 
 const roundData = () => GAME.rounds[state.round];
 const clueId = (c, r) => c + "-" + r;
-const getClue = (rd, c, r) => GAME.rounds[rd].categories[c].clues[r];
+/* ---------------- Question bank ----------------
+   A slot is either one clue or a list of interchangeable clues. state.pick
+   records which one this game drew; SEEN_KEY remembers what earlier games
+   in this browser already used, so new games draw unplayed clues first. */
+const SEEN_KEY = STORE_KEY + "-seen";
+const variants = (slot) => (Array.isArray(slot) ? slot : [slot]);
+const slotKey = (rd, c, r) => rd + "-" + c + "-" + r;
+const pickOf = (key, n) => { const i = (state.pick || {})[key] || 0; return i < n ? i : 0; };
+const getClue = (rd, c, r) => { const v = variants(GAME.rounds[rd].categories[c].clues[r]); return v[pickOf(slotKey(rd, c, r), v.length)]; };
+const finalClue = () => { const v = variants(GAME.final); return v[pickOf("final", v.length)]; };
+function bankSlots() {
+  const out = [["final", variants(GAME.final).length]];
+  GAME.rounds.forEach((rd, ri) => rd.categories.forEach((cat, ci) => cat.clues.forEach((slot, r) => out.push([slotKey(ri, ci, r), variants(slot).length]))));
+  return out;
+}
+function loadSeen() { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch (e) { return {}; } }
+function saveSeen(seen) { try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) {} }
+function drawBank() {
+  const seen = loadSeen(), pick = {};
+  bankSlots().forEach(([key, n]) => {
+    let used = (seen[key] || []).filter((i) => i < n);
+    if (used.length >= n) used = [];            // every clue in this slot has been played: start over
+    const fresh = []; for (let i = 0; i < n; i++) if (!used.includes(i)) fresh.push(i);
+    const i = fresh[Math.floor(Math.random() * fresh.length)];
+    pick[key] = i; seen[key] = used.concat(i);
+  });
+  saveSeen(seen);
+  return pick;
+}
+/* Games that can still be played with no repeated clue, and the bank depth. */
+function bankStatus() {
+  const seen = loadSeen(); let left = Infinity, depth = Infinity;
+  bankSlots().forEach(([key, n]) => {
+    const used = (seen[key] || []).filter((i) => i < n).length;
+    left = Math.min(left, n - used); depth = Math.min(depth, n);
+  });
+  return { left, depth };
+}
 const lastRound = () => (state.settings.doubleRound ? 1 : 0);
 
 /* ---------------- Sound (WebAudio, generated) ---------------- */
@@ -580,9 +872,16 @@ function renderSetup() {
   $("#optTimerSecs").value = state.settings.timerSecs;
   $("#optSound").checked = state.settings.sound;
   const edits = [];
-  GAME.rounds.forEach((rd, ri) => rd.categories.forEach((cat, ci) => cat.clues.forEach((cl, r) => {
+  GAME.rounds.forEach((rd, ri) => rd.categories.forEach((cat, ci) => cat.clues.forEach((slot, r) => variants(slot).forEach((cl) => {
     if (cl.edit) edits.push(`${rd.name} › ${cat.name} › $${rd.values[r]}`);
-  })));
+  }))));
+  const bank = bankStatus();
+  $("#bankInfo").innerHTML = bank.depth < 2 ? "" : `<div class="bank-note">${bank.left > 0
+    ? `<strong>Question bank:</strong> ${bank.left} of ${bank.depth} games left on this device before any clue repeats.`
+    : `<strong>Question bank:</strong> every clue has been played on this device, so the next game starts reusing them.`}
+    <button type="button" id="bankReset">Reset question history</button></div>`;
+  const br = $("#bankReset");
+  if (br) br.onclick = () => { if (confirm("Forget which clues have been played on this device?")) { saveSeen({}); renderSetup(); } };
   $("#editWarn").innerHTML = edits.length ? `<div class="warnbox"><strong>${edits.length} clue${edits.length > 1 ? "s" : ""} still marked to fill in</strong> (edit the GAME block at the top of index.html):<ul>${edits.map((e) => "<li>" + esc(e) + "</li>").join("")}</ul></div>` : "";
 }
 
@@ -594,7 +893,7 @@ function renderBoard() {
     for (let c = 0; c < 6; c++) {
       const id = clueId(c, r);
       const used = state.used[state.round].includes(id);
-      const cl = rd.categories[c].clues[r];
+      const cl = getClue(state.round, c, r);
       html += `<button class="tile${used ? " used" : ""}" data-c="${c}" data-r="${r}" ${used ? "disabled" : ""} aria-label="${esc(rd.categories[c].name)} for ${rd.values[r]}">${used ? "" : "$" + rd.values[r]}${cl.edit ? '<span class="flag">EDIT</span>' : ""}</button>`;
     }
   }
@@ -633,7 +932,7 @@ function renderOverlay() {
   if (!cur || state.screen !== "board") { ov.classList.add("hidden"); ov.innerHTML = ""; stopTimer(); return; }
   ov.classList.remove("hidden");
   const rd = roundData();
-  const cl = rd.categories[cur.c].clues[cur.r];
+  const cl = getClue(state.round, cur.c, cur.r);
   const catName = rd.categories[cur.c].name;
   if (cur.mode === "dd-splash") {
     ov.innerHTML = `<div class="ov-top"><span>${esc(catName)}</span><span class="val">$${rd.values[cur.r]}</span></div>
@@ -711,6 +1010,7 @@ function startGame() {
   snapshot();
   state.screen = "board"; state.round = 0; state.used = [[], []]; state.current = null; state.final = null;
   state.teams.forEach((t) => (t.score = 0));
+  state.pick = drawBank();
   state.dd = [placeDD(0), placeDD(1)];
   sfx.fanfare();
   commit();
@@ -783,7 +1083,7 @@ function finalHTML() {
     return `<div class="ov-top"><span>Final Jeopardy</span><span>Enter wagers</span></div>
       <div class="ov-body">
         <div class="final-title">Final Jeopardy!</div>
-        <div class="final-cat">${esc(GAME.final.category)}</div>
+        <div class="final-cat">${esc(finalClue().category)}</div>
         <div class="hint">Each patrol writes its wager secretly, then the host types them in. A patrol can bet $0 up to its score (patrols at $0 or below bet $0).</div>
         <div class="fw-grid">${state.teams.map((t, i) => {
           const mx = Math.max(0, t.score);
@@ -795,17 +1095,17 @@ function finalHTML() {
       <div class="ov-controls"><button class="bigbtn" data-act="final-lock">Lock wagers &amp; show the clue &#9654;</button></div>`;
   }
   if (f.stage === "clue") {
-    return `<div class="ov-top"><span>${esc(GAME.final.category)}</span><span>Final Jeopardy</span></div>
+    return `<div class="ov-top"><span>${esc(finalClue().category)}</span><span>Final Jeopardy</span></div>
       <div class="timer"><div id="finalBar"></div></div>
-      <div class="ov-body"><div class="clue-text">${esc(GAME.final.q)}</div></div>
+      <div class="ov-body"><div class="clue-text">${esc(finalClue().q)}</div></div>
       <div class="ov-controls"><div class="pick"><button data-act="final-think">&#9201; Start 30-second clock</button></div><button class="bigbtn" data-act="final-judge">Show the response &#9654;</button></div>`;
   }
   // judge
   const allJudged = f.result.every((r) => r !== null);
-  return `<div class="ov-top"><span>${esc(GAME.final.category)}</span><span>Final Jeopardy</span></div>
+  return `<div class="ov-top"><span>${esc(finalClue().category)}</span><span>Final Jeopardy</span></div>
     <div class="ov-body">
-      <div class="clue-text" style="font-size:clamp(16px,2.2vw,44px)">${esc(GAME.final.q)}</div>
-      <div class="answer">${esc(GAME.final.a)}</div>
+      <div class="clue-text" style="font-size:clamp(16px,2.2vw,44px)">${esc(finalClue().q)}</div>
+      <div class="answer">${esc(finalClue().a)}</div>
       <div class="fw-grid">${state.teams.map((t, i) => {
         const r = f.result[i];
         return `<div class="fw" style="--c:${esc(t.color)}"><div class="nm">${esc(t.name)}</div>
