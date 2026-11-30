@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050b3a">
+<title>Jeopardy Buzzer</title>
+<style>
+:root { --navy: #050b3a; --gold: #f7c948; --cream: #fff8e7; --muted: #b9c0e8; --c: #f7c948; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: radial-gradient(120% 90% at 50% 0%, #0b1660, var(--navy) 70%);
+  color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex; flex-direction: column; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; }
+header .ttl { font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold); font-size: 15px; }
+header .room { font-size: 13px; color: var(--muted); }
+main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 8px 18px 22px; text-align: center; min-height: 0; }
+.hidden { display: none !important; }
+h1 { font-size: 26px; margin: 0; color: var(--cream); }
+p { margin: 0; color: var(--muted); line-height: 1.4; font-size: 16px; }
+#codeIn {
+  font-size: 44px; font-weight: 800; letter-spacing: 0.3em; text-align: center; text-transform: uppercase;
+  width: 6.2em; padding: 10px 0 10px 0.3em; border-radius: 14px; border: 3px solid var(--gold);
+  background: rgba(0,0,0,0.3); color: #fff; -webkit-user-select: text; user-select: text;
+}
+.btn { font-size: 20px; font-weight: 800; padding: 14px 30px; border-radius: 999px; border: none; background: var(--gold); color: #1a1300; }
+.btn.small { font-size: 14px; padding: 8px 16px; background: transparent; color: var(--muted); border: 1px solid rgba(255,255,255,0.3); }
+#teams { display: flex; flex-direction: column; gap: 12px; width: min(420px, 100%); }
+#teams button {
+  font-size: 22px; font-weight: 800; padding: 18px 14px; border-radius: 16px; border: none;
+  background: var(--c); color: #111; text-align: center;
+}
+#who { font-size: 18px; font-weight: 800; padding: 6px 16px; border-radius: 999px; background: var(--c); color: #111; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#buzzer {
+  flex: 1; width: 100%; max-height: 62vh; min-height: 180px; border: none; border-radius: 34px;
+  font-size: clamp(34px, 11vw, 72px); font-weight: 900; letter-spacing: 0.03em; text-transform: uppercase;
+  color: #fff; background: #2a3270; box-shadow: 0 10px 0 rgba(0,0,0,0.45), inset 0 -8px 0 rgba(0,0,0,0.25);
+  transition: transform 0.05s; line-height: 1.1; padding: 12px;
+}
+#buzzer:active { transform: translateY(6px); box-shadow: 0 4px 0 rgba(0,0,0,0.45), inset 0 -8px 0 rgba(0,0,0,0.25); }
+#buzzer.s-ready { background: #5b4a12; color: #ffe9a6; }
+#buzzer.s-armed { background: #12a150; box-shadow: 0 10px 0 #075c2c, 0 0 60px rgba(61,220,132,0.55), inset 0 -8px 0 rgba(0,0,0,0.2); }
+#buzzer.s-sent { background: #0d6d38; }
+#buzzer.s-won { background: var(--c); color: #111; animation: flash 0.5s steps(2) infinite; }
+#buzzer.s-lost, #buzzer.s-out { background: #3a2030; color: #e7c3cf; }
+#buzzer.s-early { background: #a12a2a; }
+@keyframes flash { 50% { filter: brightness(1.5); } }
+#status { font-size: 18px; min-height: 2.8em; color: var(--cream); }
+#net { position: fixed; left: 0; right: 0; bottom: 0; background: #a12a2a; color: #fff; font-weight: 700; padding: 8px; text-align: center; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="ttl">Scout Jeopardy Buzzer</div>
+  <div class="room" id="roomTag"></div>
+</header>
+
+<main id="vCode" class="hidden">
+  <h1>Enter the room code</h1>
+  <p>It is the four letters on the game screen.</p>
+  <input id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" aria-label="Room code">
+  <button class="btn" id="codeGo">Join</button>
+  <p id="codeMsg"></p>
+</main>
+
+<main id="vWait" class="hidden">
+  <h1 id="waitTitle">Connecting…</h1>
+  <p id="waitMsg"></p>
+  <button class="btn small" id="waitCode">Use a different code</button>
+</main>
+
+<main id="vTeam" class="hidden">
+  <h1>Which patrol are you?</h1>
+  <p>One phone per patrol is enough.</p>
+  <div id="teams"></div>
+</main>
+
+<main id="vBuzz" class="hidden">
+  <div id="who"></div>
+  <button id="buzzer" aria-live="polite"></button>
+  <div id="status"></div>
+  <button class="btn small" id="change">Change patrol</button>
+</main>
+
+<div id="net" class="hidden">Reconnecting…</div>
+
+<script src="firebase-config.js"></script>
+<script src="buzzer-net.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = (s) => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+// "&slot=2" gives a browser tab its own memory, so two tabs on one computer can stand in for two phones.
+const SLOT = (params.get("slot") || "").replace(/[^a-z0-9]/gi, "").slice(0, 8);
+const LS = "troop380-buzzer" + SLOT;
+const EARLY_LOCK_MS = 500;   // pressing before the buzzers open costs this long
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const mem = (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } })();
+const remember = () => { try { localStorage.setItem(LS, JSON.stringify(mem)); } catch (e) {} };
+if (!mem.id) { mem.id = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); remember(); }
+
+let store = null, room = null, host = undefined, team = null, online = true;
+let sentSeq = null, lockUntil = 0, earlyTimer = null, lastPhaseKey = "", unsub = null;
+
+const show = (id) => ["vCode", "vWait", "vTeam", "vBuzz"].forEach((v) => $("#" + v).classList.toggle("hidden", v !== id));
+const teams = () => (host && host.teams ? Object.values(host.teams) : []);
+const outList = () => (host && host.out ? Object.values(host.out) : []);
+
+function askCode(msg) {
+  room = null; if (unsub) { unsub(); unsub = null; } host = undefined;
+  $("#roomTag").textContent = ""; $("#codeMsg").textContent = msg || "";
+  show("vCode"); $("#codeIn").value = "";
+}
+
+async function join(code) {
+  code = String(code || "").trim().toUpperCase();
+  if (!window.BuzzNet || !BuzzNet.validCode(code)) return askCode(code ? "That code should be four letters." : "");
+  if (!BuzzNet.available()) { show("vWait"); $("#waitTitle").textContent = "Buzzers are not set up yet"; $("#waitMsg").textContent = "Ask your Scoutmaster."; return; }
+  room = code; host = undefined;
+  $("#roomTag").textContent = "Room " + code;
+  $("#waitTitle").textContent = "Connecting…"; $("#waitMsg").textContent = ""; show("vWait");
+  try { store = await BuzzNet.connect(); }
+  catch (e) { $("#waitTitle").textContent = "Could not connect"; $("#waitMsg").textContent = "Check your internet connection, then reload this page."; return; }
+  if (mem.room !== code) { mem.room = code; mem.team = null; remember(); }
+  history.replaceState(null, "", location.pathname + "?r=" + code + (SLOT ? "&slot=" + SLOT : ""));
+  store.onConnection((up) => { online = up; $("#net").classList.toggle("hidden", up); if (up) announce(); });
+  if (unsub) unsub();
+  unsub = store.on(BuzzNet.roomPath(code) + "/host", (h) => { host = h; render(); });
+  setTimeout(() => { if (room === code && host === undefined) { host = null; render(); } }, 6000);
+}
+
+/* Tell the host which patrol this phone belongs to. */
+function announce(ping) {
+  if (!store || !room || team === null) return;
+  const path = BuzzNet.roomPath(room) + "/players/" + mem.id;
+  store.removeOnDisconnect(path);
+  store.set(path, { team, t: store.TS, ping: ping ? store.TS : null });
+}
+
+function pickTeam(i) {
+  team = i; mem.team = teams()[i].n; remember();
+  announce(); wake(); render();
+}
+
+function resolveTeam() {
+  const list = teams();
+  if (team !== null && list[team] && list[team].n === mem.team) return;
+  const i = list.findIndex((t) => t.n === mem.team);
+  const was = team;
+  team = i >= 0 ? i : null;
+  if (team !== null && team !== was) announce();
+}
+
+function render() {
+  if (!room) return;
+  if (host === undefined) return;                       // still connecting
+  if (host === null || !host.teams) {
+    $("#waitTitle").textContent = "Waiting for the game";
+    $("#waitMsg").textContent = "Room " + room + " is not open yet. Check the code on the game screen.";
+    return show("vWait");
+  }
+  resolveTeam();
+  if (team === null) {
+    $("#teams").innerHTML = teams().map((t, i) => `<button data-t="${i}" style="--c:${esc(t.c)}">${esc(t.n)}</button>`).join("");
+    return show("vTeam");
+  }
+  show("vBuzz");
+  const me = teams()[team];
+  document.documentElement.style.setProperty("--c", me.c);
+  $("#who").textContent = me.n;
+  const b = $("#buzzer"), st = $("#status");
+  const phase = host.phase || "idle";
+  const key = phase + ":" + host.seq + ":" + host.winner;
+  const fresh = key !== lastPhaseKey; lastPhaseKey = key;
+  const locked = Date.now() < lockUntil;
+  let cls = "", label = "", msg = "";
+  if (phase === "lobby") { label = "Test"; msg = "You are in. Tap to test your buzzer while you wait."; }
+  else if (phase === "reading") { cls = locked ? "s-early" : "s-ready"; label = locked ? "Too early!" : "Wait…"; msg = "Listen to the clue. Buzzers open when it has been read."; }
+  else if (phase === "armed") {
+    if (outList().includes(team)) { cls = "s-out"; label = "Out"; msg = "Your patrol already answered this one."; }
+    else if (sentSeq === host.seq) { cls = "s-sent"; label = "Buzzed!"; msg = "Sent. Watch the board."; }
+    else if (locked) { cls = "s-early"; label = "Too early!"; msg = "Hold on…"; }
+    else { cls = "s-armed"; label = "Buzz!"; msg = "Go!"; }
+  }
+  else if (phase === "won") {
+    if (host.winner === team) { cls = "s-won"; label = "You’re up!"; msg = "Your patrol buzzed first. Give your response."; if (fresh && navigator.vibrate) navigator.vibrate([120, 60, 120]); }
+    else { cls = "s-lost"; label = "Locked"; const w = teams()[host.winner]; msg = (w ? w.n : "Another patrol") + " buzzed first."; }
+  }
+  else { label = "Wait"; msg = "Watch the board."; }
+  b.className = cls; b.textContent = label; st.textContent = msg;
+}
+
+function press() {
+  if (!host || team === null) return;
+  wake();
+  const phase = host.phase;
+  if (phase === "lobby") {
+    announce(true);
+    $("#status").textContent = "Buzzer works. Look for your patrol on the game screen.";
+    if (navigator.vibrate) navigator.vibrate(40);
+    return;
+  }
+  if (phase === "reading") {                              // jumped the gun
+    lockUntil = Date.now() + EARLY_LOCK_MS;
+    clearTimeout(earlyTimer); earlyTimer = setTimeout(render, EARLY_LOCK_MS + 20);
+    return render();
+  }
+  if (phase !== "armed" || Date.now() < lockUntil) return;
+  if (outList().includes(team) || sentSeq === host.seq) return;
+  sentSeq = host.seq;
+  store.set(BuzzNet.roomPath(room) + "/buzz/" + host.seq + "/" + mem.id, { team, t: store.TS });
+  if (navigator.vibrate) navigator.vibrate(30);
+  render();
+}
+
+/* Keep the screen on while the buzzer is showing. */
+let wakeLock = null;
+async function wake() {
+  try { if (!wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { wake(); announce(); } });
+
+$("#buzzer").addEventListener("pointerdown", (e) => { e.preventDefault(); press(); });
+$("#buzzer").addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); press(); } });
+$("#teams").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) pickTeam(+b.dataset.t); });
+$("#change").addEventListener("click", () => {
+  if (store && room) store.set(BuzzNet.roomPath(room) + "/players/" + mem.id, null);
+  team = null; mem.team = null; remember(); render();
+});
+$("#codeGo").addEventListener("click", () => join($("#codeIn").value));
+$("#codeIn").addEventListener("keydown", (e) => { if (e.key === "Enter") join($("#codeIn").value); });
+$("#waitCode").addEventListener("click", () => askCode(""));
+
+const fromUrl = params.get("r");
+if (fromUrl) join(fromUrl); else askCode("");
+})();
+</script>
+</body>
+</html>

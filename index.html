@@ -540,6 +540,29 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 1
 @keyframes rise { from { transform: translateY(20px); opacity: 0; } }
 .bank-note { margin-top: 0.8em; font-size: 0.9em; opacity: 0.9; }
 .bank-note button { margin-left: 0.6em; font: inherit; font-size: 0.85em; padding: 0.2em 0.7em; border-radius: 6px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.buzz-panel { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin: 0 0 1.2em; }
+.buzz-qr { width: 170px; height: 170px; background: #fff; border-radius: 10px; padding: 6px; flex: none; color: #333; font-size: 12px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.buzz-qr svg { width: 100%; height: 100%; display: block; }
+.buzz-panel .info { flex: 1; min-width: 240px; }
+.buzz-panel h3 { margin: 0 0 4px; font-family: var(--display); text-transform: uppercase; letter-spacing: 0.04em; color: var(--gold); font-size: 20px; }
+.buzz-panel p { margin: 0 0 6px; font-size: 14px; }
+.buzz-code { font-family: var(--display); font-weight: 700; font-size: 40px; letter-spacing: 0.25em; color: #fff; line-height: 1.1; }
+.buzz-net { font-size: 13px; color: var(--muted); }
+.buzz-net.bad { color: var(--red); font-weight: 700; }
+.buzz-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.buzz-chip { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 2px solid var(--c); color: var(--cream); opacity: 0.5; transition: background 0.2s; }
+.buzz-chip.on { opacity: 1; }
+.buzz-chip.ping { background: var(--c); color: #111; font-weight: 800; }
+#dialog .box.buzz-join { text-align: center; }
+#dialog .box.buzz-join .buzz-qr { margin: 0 auto 12px; width: 240px; height: 240px; }
+#dialog .box.buzz-join .actions { justify-content: center; }
+.bz-bar { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em; font-size: clamp(16px, 1.9vw, 36px); padding: 0.3em 1.2em; border-radius: 999px; display: flex; gap: 0.8em; align-items: center; }
+.bz-bar.armed { background: rgba(61,220,132,0.18); border: 2px solid var(--green); color: #c9ffe0; animation: bzpulse 1s ease-in-out infinite; }
+.bz-bar.won { background: var(--c); color: #111; font-weight: 700; box-shadow: 0 0 30px var(--c); }
+@keyframes bzpulse { 50% { box-shadow: 0 0 26px rgba(61,220,132,0.6); } }
+.bz-mini { font-family: var(--body); font-size: clamp(11px, 0.9vw, 16px); text-transform: none; letter-spacing: 0; padding: 0.25em 0.8em; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.jcard.buzzed { box-shadow: 0 0 0 3px var(--c), 0 0 26px var(--c); transform: scale(1.06); }
+.score .ph { font-size: 0.8em; margin-left: 0.3em; }
 .edit-note { color: #111; background: var(--gold); font-weight: 800; padding: 0.3em 0.8em; border-radius: 6px; font-size: clamp(12px, 1.2vw, 20px); }
 .ov-controls { padding: 0 3vw 3vh; display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
 .bigbtn {
@@ -693,9 +716,11 @@ kbd { background: rgba(255,255,255,0.12); border: 1px solid var(--border); borde
         <label><input type="checkbox" id="optDD" checked> Daily Doubles</label>
         <label><input type="checkbox" id="optTimer"> Clue timer, <input type="number" id="optTimerSecs" min="5" max="60" value="15"> sec</label>
         <label><input type="checkbox" id="optSound" checked> Sound effects</label>
+        <label><input type="checkbox" id="optBuzz"> Phone buzzers</label>
       </div>
       <div id="editWarn"></div>
       <div id="bankInfo"></div>
+      <div id="buzzPanel"></div>
       <button class="bigbtn" id="startBtn">Start the game &#9654;</button>
       <div style="height:2.4em"></div>
       <h2 style="font-size:22px">Host controls</h2>
@@ -704,6 +729,7 @@ kbd { background: rgba(255,255,255,0.12); border: 1px solid var(--border); borde
         <kbd>Space</kbd><span>Show the correct response</span>
         <kbd>1</kbd>&ndash;<kbd>8</kbd><span style="grid-column:2">Patrol 1&ndash;8 answered correctly (adds points, closes clue)</span>
         <kbd>Shift</kbd>+<kbd>1</kbd>&ndash;<kbd>8</kbd><span style="grid-column:2">Patrol answered wrong (subtracts points, clue stays open)</span>
+        <kbd>B</kbd><span>Open the phone buzzers after reading the clue (when buzzers are on)</span>
         <kbd>Esc</kbd><span>Close the clue with no points</span>
         <kbd>U</kbd><span>Undo the last change</span>
         <kbd>F</kbd><span>Full screen</span>
@@ -725,6 +751,8 @@ kbd { background: rgba(255,255,255,0.12); border: 1px solid var(--border); borde
 <div id="dialog" class="hidden"></div>
 <canvas id="confetti" class="hidden"></canvas>
 
+<script src="firebase-config.js"></script>
+<script src="buzzer-net.js"></script>
 <script>
 (() => {
 "use strict";
@@ -749,7 +777,7 @@ function freshState() {
     dd: [[], []],
     current: null,
     final: null,
-    settings: { sound: true, timer: false, timerSecs: 15, doubleRound: true, dailyDoubles: true }
+    settings: { sound: true, timer: false, timerSecs: 15, doubleRound: true, dailyDoubles: true, buzzers: false }
   };
 }
 function load() {
@@ -761,9 +789,10 @@ function snapshot() { history.push(JSON.stringify(state)); if (history.length > 
 function undo() {
   if (!history.length) return;
   state = JSON.parse(history.pop());
-  stopTimer(); save(); render(); sfx.tick();
+  if (state.current && state.current.bz === "armed") state.current.bzSeq = newSeq(); // never reuse an old buzz
+  stopTimer(); save(); render(); buzzSync(); sfx.tick();
 }
-function commit() { save(); render(); }
+function commit() { save(); render(); buzzSync(); }
 
 const roundData = () => GAME.rounds[state.round];
 const clueId = (c, r) => c + "-" + r;
@@ -829,6 +858,8 @@ const sfx = {
   wrong() { tone(150, 0.45, "sawtooth", 0.16); tone(110, 0.5, "square", 0.08, 0.05); },
   dd() { tone(200, 0.9, "sawtooth", 0.12, 0, 1600); [0, 0.12, 0.24, 0.36].forEach((t, i) => tone(1047 + i * 130, 0.15, "triangle", 0.1, 0.9 + t)); },
   tick() { tone(1200, 0.05, "square", 0.05); },
+  arm() { tone(1320, 0.09, "sine", 0.1); },
+  buzz() { tone(660, 0.12, "square", 0.16); tone(880, 0.28, "square", 0.16, 0.1); },
   timeup() { tone(220, 0.7, "square", 0.14); tone(233, 0.7, "square", 0.1); },
   fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i === 5 ? 0.7 : 0.18, "triangle", 0.18, i * 0.15)); },
   think(secs) {
@@ -838,6 +869,155 @@ const sfx = {
     for (let i = 0; i < 64; i++) tone(notes[i % 16], beat * 0.9, "triangle", 0.09, i * beat);
   }
 };
+
+/* ---------------- Phone buzzers ----------------
+   The laptop is the host. It publishes the game's buzzer state to a room;
+   each patrol's phone (buzz.html) watches the room and writes a buzz.
+     rooms/CODE/host     what phones should show: teams, phase, seq, winner, out
+     rooms/CODE/buzz     buzz/<seq>/<phone id> = { team, t: server time }
+     rooms/CODE/players  one entry per connected phone
+   Phases: lobby (setup screen), idle, reading (clue is up, buzzers closed),
+   armed (buzzers open), won (a patrol buzzed in). */
+const ROOM_KEY = STORE_KEY + "-room";
+const BUZZ_WINDOW_MS = 120;   // after the first buzz arrives, wait this long for any that were sent earlier
+const bz = { store: null, connecting: false, error: "", online: false, players: {}, buzz: {}, lastSent: "", lastSeq: null, pickTimer: null, pings: null, flash: {}, qr: "" };
+const buzzAvailable = () => !!(window.BuzzNet && BuzzNet.available());
+const buzzOn = () => !!state.settings.buzzers && buzzAvailable();
+const newSeq = () => Date.now();
+function roomCode() {
+  let c = null; try { c = localStorage.getItem(ROOM_KEY); } catch (e) {}
+  if (!BuzzNet.validCode(c)) {
+    const A = "BCDFGHJKLMNPQRSTVWXZ";   // no vowels, so a code never spells a word
+    c = Array.from({ length: 4 }, () => A[Math.floor(Math.random() * A.length)]).join("");
+    try { localStorage.setItem(ROOM_KEY, c); } catch (e) {}
+  }
+  return c;
+}
+const joinUrl = () => new URL("buzz.html?r=" + roomCode(), location.href).href;
+const joinShort = () => { const u = new URL("buzz.html", location.href); return u.host + u.pathname; };
+const allOut = (cur) => state.teams.every((_, i) => (cur.wrong || []).includes(i));
+
+function buzzPhase() {
+  if (state.screen === "setup") return { phase: "lobby" };
+  const cur = state.current;
+  if (state.screen !== "board" || !cur || cur.mode !== "clue" || cur.revealed || allOut(cur)) return { phase: "idle" };
+  if (cur.bz === "armed") return { phase: "armed", seq: cur.bzSeq };
+  if (cur.bz === "won") return { phase: "won", seq: cur.bzSeq, winner: cur.bzTeam };
+  return { phase: "reading" };
+}
+/* Publish the current buzzer state if it changed. Called after every game change. */
+function buzzSync() {
+  if (!buzzAvailable()) return;
+  if (!buzzOn()) {
+    if (bz.store && bz.lastSent !== "off") { bz.lastSent = "off"; bz.store.set(BuzzNet.roomPath(roomCode()) + "/host", null).catch(() => {}); }
+    return;
+  }
+  if (!bz.store) return buzzConnect();
+  const p = buzzPhase(), cur = state.current;
+  const host = { teams: state.teams.map((t) => ({ n: t.name, c: t.color })), phase: p.phase, seq: p.seq || 0, winner: p.winner == null ? -1 : p.winner, out: (cur && cur.wrong) || [] };
+  const json = JSON.stringify(host);
+  if (json === bz.lastSent) return;
+  bz.lastSent = json;
+  const upd = { host };
+  if (p.phase === "armed" && bz.lastSeq !== p.seq) { bz.lastSeq = p.seq; bz.buzz = {}; upd.buzz = null; }  // new round of buzzing: clear old buzzes
+  bz.store.update(BuzzNet.roomPath(roomCode()), upd).catch(() => { bz.lastSent = ""; });
+}
+function buzzConnect() {
+  if (bz.connecting || bz.store) return;
+  bz.connecting = true; bz.error = "";
+  BuzzNet.connect().then((store) => {
+    bz.store = store; bz.connecting = false;
+    const base = BuzzNet.roomPath(roomCode());
+    store.onConnection((up) => { bz.online = up; if (up) { bz.lastSent = ""; buzzSync(); } buzzPaint(); });
+    store.on(base + "/players", (v) => {
+      v = v || {};
+      Object.keys(v).forEach((id) => {                 // a phone pressed "Test": flash its patrol
+        const ping = v[id] && v[id].ping;
+        if (bz.pings && ping && bz.pings[id] !== ping) { const tm = v[id].team; bz.flash[tm] = Date.now(); sfx.tick(); setTimeout(buzzPaint, 1300); }
+      });
+      bz.pings = {}; Object.keys(v).forEach((id) => { bz.pings[id] = v[id] && v[id].ping; });
+      bz.players = v; buzzPaint();
+    });
+    store.on(base + "/buzz", (v) => { bz.buzz = v || {}; buzzCheck(); });
+    buzzSync(); buzzPaint();
+  }).catch(() => { bz.connecting = false; bz.error = "Could not reach the buzzer service. Check the internet connection, then switch phone buzzers off and on."; buzzPaint(); });
+}
+const buzzEntries = (cur) => Object.values(bz.buzz[cur.bzSeq] || {}).filter((b) => b && typeof b.team === "number" && typeof b.t === "number" && b.team < state.teams.length && !(cur.wrong || []).includes(b.team));
+/* A buzz arrived: after a short wait, the earliest server time wins. */
+function buzzCheck() {
+  const cur = state.current;
+  if (!buzzOn() || !cur || cur.mode !== "clue" || cur.bz !== "armed" || bz.pickTimer) return;
+  if (!buzzEntries(cur).length) return;
+  const seq = cur.bzSeq;
+  bz.pickTimer = setTimeout(() => {
+    bz.pickTimer = null;
+    const c = state.current;
+    if (!c || c.mode !== "clue" || c.bz !== "armed" || c.bzSeq !== seq) return;
+    const list = buzzEntries(c).sort((a, b) => a.t - b.t);
+    if (!list.length) return;
+    c.bz = "won"; c.bzTeam = list[0].team;
+    sfx.buzz(); commit();
+  }, BUZZ_WINDOW_MS);
+}
+/* B key / button: open the buzzers, reopen them after a buzz, or close them again. */
+function toggleBuzzers() {
+  const cur = state.current;
+  if (!buzzOn() || !cur || cur.mode !== "clue" || cur.revealed || allOut(cur)) return;
+  if (cur.bz === "armed") { cur.bz = "reading"; return commit(); }
+  cur.bz = "armed"; cur.bzSeq = newSeq(); cur.bzTeam = null;
+  sfx.arm(); commit();
+}
+function phoneCounts() {
+  const n = state.teams.map(() => 0);
+  Object.values(bz.players || {}).forEach((pl) => { if (pl && typeof pl.team === "number" && pl.team < n.length) n[pl.team]++; });
+  return n;
+}
+/* Redraw only the buzzer bits (phones joining must not restart a clue timer). */
+function buzzPaint() {
+  if (state.screen === "setup") renderBuzzPanel(); else renderScores();
+}
+function loadQR() {
+  if (bz.qr || bz.qrLoading) return;
+  bz.qrLoading = true;
+  const make = () => { try { const q = window.qrcode(0, "M"); q.addData(joinUrl()); q.make(); bz.qr = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); } catch (e) { bz.qr = ""; bz.qrFailed = true; } buzzPaint(); };
+  if (window.qrcode) return make();
+  const sc = document.createElement("script");
+  sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+  sc.onload = make; sc.onerror = () => { bz.qrFailed = true; buzzPaint(); };
+  document.head.appendChild(sc);
+}
+const qrBox = () => `<div class="buzz-qr">${bz.qr || (bz.qrFailed ? "QR code unavailable. Use the address and room code." : "Loading…")}</div>`;
+function renderBuzzPanel() {
+  const el = $("#buzzPanel"), box = $("#optBuzz"); if (!el || !box) return;
+  box.disabled = !buzzAvailable(); box.checked = buzzOn();
+  box.parentElement.title = buzzAvailable() ? "" : "Phone buzzers are not set up on this copy of the game.";
+  if (!buzzOn()) { el.innerHTML = ""; return; }
+  loadQR();
+  const counts = phoneCounts();
+  const net = bz.error ? `<div class="buzz-net bad">${esc(bz.error)}</div>`
+    : !bz.store ? `<div class="buzz-net">Connecting…</div>`
+    : !bz.online ? `<div class="buzz-net bad">Offline. Waiting for the internet connection…</div>`
+    : `<div class="buzz-net">Connected${BuzzNet.mode() === "local" ? " (test mode: this computer only)" : ""}. Phones joined:</div>`;
+  el.innerHTML = `<div class="buzz-panel">${qrBox()}
+    <div class="info"><h3>Phone buzzers</h3>
+      <p>One phone per patrol: scan the code, or open <strong>${esc(joinShort())}</strong> and type the room code.</p>
+      <div class="buzz-code">${esc(roomCode())}</div>
+      ${net}
+      <div class="buzz-chips">${state.teams.map((t, i) => `<span class="buzz-chip${counts[i] ? " on" : ""}${Date.now() - (bz.flash[i] || 0) < 1200 ? " ping" : ""}" style="--c:${esc(t.color)}">${esc(t.name)}${counts[i] ? " &#128241;" + (counts[i] > 1 ? "&times;" + counts[i] : "") : ""}</span>`).join("")}</div>
+    </div></div>`;
+}
+function showBuzzJoin() {
+  loadQR();
+  const d = $("#dialog");
+  d.innerHTML = `<div class="box buzz-join" role="dialog" aria-modal="true"><h4>Join the buzzers</h4>${qrBox()}
+    <p>Scan the code, or open <strong>${esc(joinShort())}</strong> and type</p><div class="buzz-code">${esc(roomCode())}</div>
+    <div class="actions" style="margin-top:14px"><button data-d="1" class="primary">Close</button></div></div>`;
+  d.classList.remove("hidden");
+  const done = () => { d.classList.add("hidden"); d.innerHTML = ""; d.onclick = null; d.onkeydown = null; };
+  d.onclick = (e) => { if (e.target.closest("[data-d]") || e.target === d) done(); };
+  d.onkeydown = (e) => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); done(); } e.stopPropagation(); };
+  d.querySelector("[data-d]").focus();
+}
 
 /* ---------------- Rendering ---------------- */
 function render() {
@@ -871,6 +1051,7 @@ function renderSetup() {
   $("#optTimer").checked = state.settings.timer;
   $("#optTimerSecs").value = state.settings.timerSecs;
   $("#optSound").checked = state.settings.sound;
+  renderBuzzPanel();
   const edits = [];
   GAME.rounds.forEach((rd, ri) => rd.categories.forEach((cat, ci) => cat.clues.forEach((slot, r) => variants(slot).forEach((cl) => {
     if (cl.edit) edits.push(`${rd.name} › ${cat.name} › $${rd.values[r]}`);
@@ -910,9 +1091,10 @@ function renderBoard() {
 function renderScores() {
   const max = Math.max(...state.teams.map((t) => t.score));
   const anyPts = state.teams.some((t) => t.score !== 0);
+  const phones = buzzOn() ? phoneCounts() : null;
   $("#scores").innerHTML = state.teams.map((t, i) => `
     <div class="score${anyPts && t.score === max ? " leader" : ""}" style="--c:${esc(t.color)}" data-score="${i}" title="Click to adjust">
-      <div class="nm">${i + 1}. ${esc(t.name)}</div>
+      <div class="nm">${i + 1}. ${esc(t.name)}${phones && phones[i] ? '<span class="ph" title="Phone buzzer connected">&#128241;</span>' : ""}</div>
       <div class="pts${t.score < 0 ? " neg" : ""}">${fmt(t.score)}</div>
     </div>`).join("");
 }
@@ -958,25 +1140,33 @@ function renderOverlay() {
   const isDD = cur.mode === "dd-clue";
   const val = isDD ? cur.ddWager : rd.values[cur.r];
   const teamsToJudge = isDD ? [cur.ddTeam] : state.teams.map((_, i) => i);
+  const bzState = buzzOn() && !isDD && !cur.revealed && !allOut(cur) ? (cur.bz || "reading") : null;
+  const bzWin = bzState === "won" ? state.teams[cur.bzTeam] : null;
+  const showTimer = state.settings.timer && !isDD && (!bzState || bzState === "armed");
+  const bzBar = !bzState ? ""
+    : bzState === "armed" ? '<div class="bz-bar armed">Buzzers open&hellip; <button class="bz-mini" data-act="buzz-arm">close (B)</button></div>'
+    : bzWin ? `<div class="bz-bar won" style="--c:${esc(bzWin.color)}">${esc(bzWin.name)} buzzed in! <button class="bz-mini" data-act="buzz-arm">reopen buzzers (B)</button></div>`
+    : '<button class="bigbtn" data-act="buzz-arm">Open buzzers <span class="hint" style="color:#5a4300">(B)</span></button>';
   ov.innerHTML = `<div class="ov-top"><span>${esc(catName)}</span><span class="val">${isDD ? "Daily Double · " : ""}$${val.toLocaleString()}</span></div>
-    ${state.settings.timer && !isDD ? '<div class="timer"><div id="timerBar"></div></div>' : ""}
+    ${showTimer ? '<div class="timer"><div id="timerBar"></div></div>' : ""}
     <div class="ov-body">
       ${cl.edit ? '<div class="edit-note">PLACEHOLDER CLUE: edit it in index.html</div>' : ""}
       <div class="clue-text">${esc(cl.q)}</div>
       ${cur.revealed ? `<div class="answer">${esc(cl.a)}</div>` : ""}
     </div>
     <div class="ov-controls">
-      ${cur.revealed ? "" : '<button class="bigbtn" data-act="reveal">Show response <span class="hint" style="color:#5a4300">(Space)</span></button>'}
+      ${bzBar}
+      ${cur.revealed ? "" : '<button class="bigbtn' + (bzState ? " ghost" : "") + '" data-act="reveal">Show response <span class="hint"' + (bzState ? "" : ' style="color:#5a4300"') + '>(Space)</span></button>'}
       <div class="judge">${teamsToJudge.map((i) => {
         const tm = state.teams[i]; const wrong = (cur.wrong || []).includes(i);
-        return `<div class="jcard${wrong ? " wrong" : ""}" style="--c:${esc(tm.color)}">
+        return `<div class="jcard${wrong ? " wrong" : ""}${bzWin && cur.bzTeam === i ? " buzzed" : ""}" style="--c:${esc(tm.color)}">
           <div class="jn">${esc(tm.name)}</div>
           <div class="row"><button class="jbtn ok" data-ok="${i}" title="Correct" ${wrong ? "disabled" : ""}>&#10003;</button><button class="jbtn no" data-no="${i}" title="Wrong" ${wrong ? "disabled" : ""}>&#10007;</button></div>
           <div class="jk">${isDD ? "" : `key ${i + 1} / Shift+${i + 1}`}</div></div>`;
       }).join("")}</div>
       ${isDD ? "" : '<button class="bigbtn ghost" data-act="close">No one got it &middot; close (Esc)</button>'}
     </div>`;
-  if (state.settings.timer && !isDD && !cur.revealed) startTimer(); else stopTimer();
+  if (showTimer && !cur.revealed) startTimer(); else stopTimer();
 }
 
 function ddMax(t) {
@@ -1033,7 +1223,7 @@ function openClue(c, r) {
   if (state.used[state.round].includes(id) || state.current) return;
   snapshot();
   const isDD = (state.dd[state.round] || []).includes(id);
-  state.current = { c, r, mode: isDD ? "dd-splash" : "clue", revealed: false, wrong: [], ddTeam: null, ddWager: null };
+  state.current = { c, r, mode: isDD ? "dd-splash" : "clue", revealed: false, wrong: [], ddTeam: null, ddWager: null, bz: !isDD && buzzOn() ? "reading" : null, bzSeq: 0, bzTeam: null };
   isDD ? sfx.dd() : sfx.open();
   commit();
 }
@@ -1055,6 +1245,10 @@ function judge(i, correct) {
     state.teams[i].score -= val; sfx.wrong();
     cur.wrong = [...(cur.wrong || []), i];
     if (cur.mode === "dd-clue") { cur.revealed = true; finishClue(); }
+    else if (buzzOn() && (cur.bz === "armed" || cur.bz === "won")) {   // a miss reopens the buzzers for the other patrols
+      cur.bzTeam = null;
+      if (allOut(cur)) cur.bz = "reading"; else { cur.bz = "armed"; cur.bzSeq = newSeq(); }
+    }
   }
   commit(); bump(i);
 }
@@ -1173,6 +1367,7 @@ function readSetup() {
   state.settings.timer = $("#optTimer").checked;
   state.settings.timerSecs = Math.min(60, Math.max(5, parseInt($("#optTimerSecs").value || "15", 10)));
   state.settings.sound = $("#optSound").checked;
+  state.settings.buzzers = $("#optBuzz").checked && buzzAvailable();
 }
 
 /* ---------------- Menu & dialogs ---------------- */
@@ -1192,11 +1387,13 @@ function openMenu() {
     <button class="mbtn" data-m="sound">${state.settings.sound ? "&#128263; Turn sound off" : "&#128266; Turn sound on"}</button>
     <button class="mbtn" data-m="timer">&#9201; Clue timer: ${state.settings.timer ? "on (" + state.settings.timerSecs + "s)" : "off"}</button>
     <button class="mbtn" data-m="fs">&#x26F6; Full screen</button>
+    ${buzzAvailable() ? `<button class="mbtn" data-m="buzz">&#128241; Phone buzzers: ${buzzOn() ? "on" : "off"}</button>` : ""}
+    ${buzzOn() ? `<button class="mbtn" data-m="buzzqr">&#128241; Show the buzzer join code</button>` : ""}
     <div class="sep"></div>
     ${inGame ? `<button class="mbtn" data-m="setup">&#9881; Back to setup (keeps patrols)</button>` : ""}
     <button class="mbtn danger" data-m="reset">&#9888; Reset everything</button>
     <div class="sep"></div>
-    <div class="hint" style="font-size:13px;line-height:1.5">Shortcuts: Space shows the response &middot; 1&ndash;8 correct &middot; Shift+1&ndash;8 wrong &middot; Esc closes &middot; U undo &middot; F full screen &middot; M sound.<br>The game saves itself in this browser, so a refresh won't lose scores.</div>`;
+    <div class="hint" style="font-size:13px;line-height:1.5">Shortcuts: Space shows the response &middot; B opens the phone buzzers &middot; 1&ndash;8 correct &middot; Shift+1&ndash;8 wrong &middot; Esc closes &middot; U undo &middot; F full screen &middot; M sound.<br>The game saves itself in this browser, so a refresh won't lose scores.</div>`;
   m.classList.remove("hidden"); $("#scrim").classList.remove("hidden");
 }
 function closeMenu() { $("#menu").classList.add("hidden"); $("#scrim").classList.add("hidden"); }
@@ -1297,16 +1494,19 @@ document.addEventListener("click", async (e) => {
     if (k === "sound") { state.settings.sound = !state.settings.sound; return commit(); }
     if (k === "timer") { state.settings.timer = !state.settings.timer; return commit(); }
     if (k === "fs") return toggleFS();
+    if (k === "buzz") { state.settings.buzzers = !buzzOn(); return commit(); }
+    if (k === "buzzqr") return showBuzzJoin();
     if (k === "setup") { snapshot(); state.screen = "setup"; state.current = null; return commit(); }
     if (k === "reset") {
       const yes = await dialog({ title: "Reset everything?", text: "This clears all scores, patrols, and progress. You can't undo it.", okText: "Reset", danger: true });
-      if (yes) { const keepSound = state.settings.sound; state = freshState(); state.settings.sound = keepSound; history = []; commit(); }
+      if (yes) { const keepSound = state.settings.sound, keepBuzz = state.settings.buzzers; state = freshState(); state.settings.sound = keepSound; state.settings.buzzers = keepBuzz; history = []; commit(); }
       return;
     }
   }
   const a = t.closest("[data-act]"); if (!a) return;
   switch (a.dataset.act) {
     case "reveal": return reveal();
+    case "buzz-arm": return toggleBuzzers();
     case "close": return closeClue();
     case "next-round": return nextRound();
     case "to-final": return toFinal();
@@ -1330,7 +1530,8 @@ document.addEventListener("click", async (e) => {
   }
 });
 
-$("#teamList").addEventListener("input", () => { readSetup(); save(); });
+$("#teamList").addEventListener("input", () => { readSetup(); save(); buzzSync(); renderBuzzPanel(); });
+$("#optBuzz").addEventListener("change", () => { readSetup(); commit(); });
 document.querySelectorAll("#setup .opts input").forEach((el) => el.addEventListener("change", () => { readSetup(); save(); }));
 $("#addTeam").addEventListener("click", () => {
   readSetup();
@@ -1372,6 +1573,7 @@ document.addEventListener("keydown", (e) => {
       return reveal();
     }
     if (e.key === "Escape") { e.preventDefault(); return closeClue(); }
+    if (k === "b") { e.preventDefault(); return toggleBuzzers(); }
     const m = /^Digit([1-8])$/.exec(e.code) || /^Numpad([1-8])$/.exec(e.code);
     if (m) {
       e.preventDefault();
@@ -1384,7 +1586,9 @@ document.addEventListener("keydown", (e) => {
 
 window.addEventListener("resize", () => { const cv = $("#confetti"); if (!cv.classList.contains("hidden")) { cv.width = innerWidth; cv.height = innerHeight; } });
 
+if (state.current && state.current.bz === "armed") state.current.bzSeq = newSeq();
 render();
+buzzSync();
 })();
 </script>
 </body>
