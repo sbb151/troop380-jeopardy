@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troop 380 Scout Jeopardy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap">
+<script>
+/* =====================================================================
+   GAME CONTENT: edit the clues here.
+   - "q" is the clue shown to the scouts, "a" is the correct response.
+   - Each category needs exactly 5 clues (top to bottom = low to high).
+   - Clues marked  edit: true  are placeholders for you to fill in.
+     Daily Doubles never land on them, and the setup screen lists them.
+     Delete the  edit: true  once you've written the real clue.
+   ===================================================================== */
+const GAME = {
+  title: "Troop 380 Scout Jeopardy",
+  subtitle: "Boalsburg, PA · Juniata Valley Council",
+  rounds: [
+    {
+      name: "Jeopardy!",
+      values: [100, 200, 300, 400, 500],
+      dailyDoubles: 1,
+      categories: [
+        { name: "Scout Oath & Law", clues: [
+          { q: "Trustworthy, loyal, helpful, friendly… count them all: the Scout Law has this many points.", a: "What is 12?" },
+          { q: "“Be Prepared” is the Scout’s one of these.", a: "What is the Scout motto?" },
+          { q: "“Do a Good Turn Daily” is the Scout’s one of these.", a: "What is the Scout slogan?" },
+          { q: "The Scout Law ends with this word.", a: "What is reverent?" },
+          { q: "The Scout Oath asks you to keep yourself physically strong, mentally awake, and this.", a: "What is morally straight?" }
+        ]},
+        { name: "Ranks & Advancement", clues: [
+          { q: "After you join as a Scout, this is the next rank you earn.", a: "What is Tenderfoot?" },
+          { q: "It’s the highest rank a Scout can earn.", a: "What is Eagle Scout?" },
+          { q: "Star comes right before this rank, and Eagle comes right after it.", a: "What is Life?" },
+          { q: "An Eagle Scout must earn this many merit badges in all.", a: "What is 21?" },
+          { q: "After the Scoutmaster conference, this panel of adults is the last step for each rank.", a: "What is a board of review?" }
+        ]},
+        { name: "Knots & Lashings", clues: [
+          { q: "Right over left, left over right: this knot joins two ropes of the same size.", a: "What is a square knot?" },
+          { q: "This knot makes a fixed loop that won’t slip, which makes it great for rescues.", a: "What is a bowline?" },
+          { q: "This adjustable hitch keeps tent lines tight.", a: "What is a taut-line hitch?" },
+          { q: "A square lashing starts and ends with this hitch.", a: "What is a clove hitch?" },
+          { q: "This hitch starts a diagonal lashing and can be used to drag a log.", a: "What is a timber hitch?" }
+        ]},
+        { name: "First Aid & Safety", clues: [
+          { q: "In the water and on the trail, every Scout is paired with one of these.", a: "What is a buddy? (the buddy system)" },
+          { q: "Someone grabbing this part of their body with both hands is the universal sign for choking.", a: "What is the throat?" },
+          { q: "This dangerous drop in body temperature is a real risk on winter campouts.", a: "What is hypothermia?" },
+          { q: "R.I.C.E. for a sprain stands for rest, ice, compression, and this.", a: "What is elevation?" },
+          { q: "To stop serious bleeding, press a clean cloth on the wound and apply this.", a: "What is direct pressure?" }
+        ]},
+        { name: "Juniata Valley Council", clues: [
+          { q: "Our council’s camp just east of State College hosts summer camp and the Klondike Derby.", a: "What is Seven Mountains Scout Camp?" },
+          { q: "Juniata Valley Council’s Order of the Arrow lodge is this one, Lodge 103.", a: "What is Monaken Lodge?" },
+          { q: "The council office is on Taylor Drive in this Mifflin County town.", a: "What is Reedsville?" },
+          { q: "The council’s 2026 spring camporee was held at this historic iron-making village near Howard.", a: "What is Curtin Village?" },
+          { q: "The council serves Blair, Centre, Huntingdon, Mifflin, and this county, which shares the council’s name.", a: "What is Juniata County?" }
+        ]},
+        { name: "Troop 380", clues: [
+          { q: "Troop 380 meets on this night of the week.", a: "What is Tuesday?" },
+          { q: "About 2,900 door hangers on 17 Boalsburg routes kick off this yearly food drive.", a: "What is Scouting for Food?" },
+          { q: "Every October, the troop holds this contest night, with prizes for the best designs.", a: "What is pumpkin carving night?" },
+          { q: "This service club is Troop 380’s chartering organization.", a: "What is the Harris Township Lions Club?" },
+          { q: "Elected by the scouts, this youth leader runs Troop 380’s meetings and leads the patrol leaders’ council.", a: "Who is the Senior Patrol Leader?" }
+        ]}
+      ]
+    },
+    {
+      name: "Double Jeopardy!",
+      values: [200, 400, 600, 800, 1000],
+      dailyDoubles: 2,
+      categories: [
+        { name: "Scouting History", clues: [
+          { q: "This British general founded the worldwide Scouting movement.", a: "Who is Robert Baden-Powell?" },
+          { q: "The Boy Scouts of America was incorporated in this year.", a: "What is 1910?" },
+          { q: "In 2025, the BSA started using this new name.", a: "What is Scouting America?" },
+          { q: "Legend says an “Unknown Scout” helped this Chicago publisher through a London fog, inspiring him to bring Scouting to America.", a: "Who is William D. Boyce?" },
+          { q: "Baden-Powell held Scouting’s first experimental camp in 1907 on this English island.", a: "What is Brownsea Island?" }
+        ]},
+        { name: "Camping & Cooking", clues: [
+          { q: "A map and this tool, both Scout Basic Essentials, help you find your way.", a: "What is a compass?" },
+          { q: "Leave No Trace says to camp at least this many feet from lakes and streams.", a: "What is 200 feet?" },
+          { q: "Coals on the lid and underneath turn this heavy cast-iron pot into a camp oven.", a: "What is a Dutch oven?" },
+          { q: "For First Class, a Scout plans the menu, buys the food, and serves in this role on a campout.", a: "What is the (patrol) cook?" },
+          { q: "To make water safe by boiling, bring it to this kind of boil for one minute.", a: "What is a rolling boil?" }
+        ]},
+        { name: "Nature & Pennsylvania", clues: [
+          { q: "“Leaves of three, let it be” warns you about this plant.", a: "What is poison ivy?" },
+          { q: "Leave No Trace has this many principles.", a: "What is seven?" },
+          { q: "Pennsylvania’s state bird, it “drums” with its wings in the woods.", a: "What is the ruffed grouse?" },
+          { q: "Pennsylvania’s state tree is this evergreen.", a: "What is the eastern hemlock?" },
+          { q: "Penn State’s mascot is this big cat, gone from Pennsylvania’s woods since the 1800s.", a: "What is the mountain lion? (eastern cougar)" }
+        ]},
+        { name: "Merit Badges & Eagle", clues: [
+          { q: "A merit badge counselor signs this colored card as you finish the badge.", a: "What is the blue card?" },
+          { q: "For Eagle, a Scout can earn Hiking, Cycling, or this merit badge.", a: "What is Swimming?" },
+          { q: "Citizenship in the Community, the Nation, and the World are Eagle-required; this fourth one was added in 2022.", a: "What is Citizenship in Society?" },
+          { q: "Before earning Eagle, a Scout plans and leads this to help the community.", a: "What is the Eagle Scout service project?" },
+          { q: "Covering 50 miles on trail or water over at least five days earns this award.", a: "What is the Fifty-Miler Award?" }
+        ]},
+        { name: "Boalsburg & Centre County", clues: [
+          { q: "Boalsburg calls itself the birthplace of this holiday.", a: "What is Memorial Day?" },
+          { q: "This state museum in Boalsburg honors Pennsylvania’s soldiers.", a: "What is the Pennsylvania Military Museum?" },
+          { q: "The chapel at the Boal Mansion, brought over from Spain in 1919, is named for this explorer.", a: "Who is Christopher Columbus?" },
+          { q: "By local tradition, Emma Hunter, Sophie Keller, and Elizabeth Meyer decorated soldiers’ graves in Boalsburg Cemetery in this Civil War year.", a: "What is 1864?" },
+          { q: "The old market square at the center of Boalsburg goes by this nickname.", a: "What is the Diamond?" }
+        ]},
+        { name: "Seven Mountains & JVC", clues: [
+          { q: "Each January, patrols pull sleds through skill stations at Seven Mountains in this council event.", a: "What is the Klondike Derby?" },
+          { q: "Named for an Eagle Scout and “honorary camp director,” this lodge at Seven Mountains sleeps 40.", a: "What is Kriner Lodge?" },
+          { q: "The campfire circle at Seven Mountains is named for this person.", a: "Who is Don Bailey?" },
+          { q: "A council gives this award, named for a silvery animal, to adult volunteers for distinguished service.", a: "What is the Silver Beaver?" },
+          { q: "Every council has a number; Juniata Valley Council’s is this.", a: "What is 497?" }
+        ]}
+      ]
+    }
+  ],
+  final: {
+    category: "Scouting Honors",
+    q: "Founded on July 16, 1915, at a camp on Treasure Island in the Delaware River, this Scouting honor society now has a lodge in every council.",
+    a: "What is the Order of the Arrow?"
+  }
+};
+</script>
+<style>
+:root {
+  --navy: #050b3a;
+  --navy-2: #0b1660;
+  --tile: #0a1f9c;
+  --tile-hi: #1735d4;
+  --tile-used: #071042;
+  --gold: #f7c948;
+  --gold-2: #ffdf7e;
+  --cream: #fff8e7;
+  --khaki: #c8b47e;
+  --olive: #4b5b2a;
+  --red: #ff5a5f;
+  --green: #3ddc84;
+  --text: #ffffff;
+  --muted: #aab4e8;
+  --panel: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.14);
+  --display: "Oswald", "Bebas Neue", Impact, "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(80,110,255,0.25), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(247,201,72,0.10), transparent 50%),
+    repeating-radial-gradient(circle at 70% 30%, rgba(255,255,255,0.025) 0 2px, transparent 2px 38px),
+    var(--navy);
+  color: var(--text);
+  font-family: var(--body);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; cursor: pointer; }
+.hidden { display: none !important; }
+#app { height: 100vh; display: flex; flex-direction: column; }
+
+/* Header */
+header {
+  display: flex; align-items: center; gap: 1.2vw;
+  padding: 0.9vh 1.5vw; border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(0,0,0,0.25), transparent);
+  min-height: 7vh;
+}
+.brand { display: flex; align-items: center; gap: 0.8vw; }
+.brand svg { width: clamp(28px, 3.4vw, 60px); height: auto; }
+.brand h1 {
+  font-family: var(--display); font-weight: 700; letter-spacing: 0.04em;
+  font-size: clamp(18px, 2.4vw, 46px); margin: 0; text-transform: uppercase;
+  color: var(--gold); text-shadow: 0 3px 0 rgba(0,0,0,0.5);
+}
+.brand small { display: block; color: var(--muted); font-size: clamp(10px, 0.9vw, 16px); letter-spacing: 0.06em; }
+.round-tag {
+  margin-left: auto; font-family: var(--display); font-size: clamp(14px, 1.6vw, 30px);
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--cream);
+  padding: 0.3em 0.9em; border: 2px solid var(--gold); border-radius: 999px;
+}
+.hbtn {
+  background: var(--panel); color: var(--text); border: 1px solid var(--border);
+  border-radius: 10px; padding: 0.5em 0.8em; font-size: clamp(12px, 1vw, 18px);
+  display: inline-flex; align-items: center; gap: 0.4em;
+}
+.hbtn:hover { background: rgba(255,255,255,0.14); }
+.hbtn:disabled { opacity: 0.35; cursor: default; }
+
+/* Board */
+main { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 1.2vh 1.2vw 0; }
+#board {
+  flex: 1; display: grid; gap: 0.6vw;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: 1.25fr repeat(5, 1fr);
+  min-height: 0;
+}
+.cat {
+  background: linear-gradient(180deg, var(--tile-hi), var(--tile));
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 0.6vh 0.6vw;
+  font-family: var(--display); font-weight: 700; text-transform: uppercase;
+  font-size: clamp(13px, 1.75vw, 38px); line-height: 1.05; letter-spacing: 0.02em;
+  text-shadow: 2px 3px 0 rgba(0,0,0,0.7);
+  border-bottom: 4px solid var(--gold);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15);
+}
+.tile {
+  background: radial-gradient(ellipse at 50% 30%, var(--tile-hi), var(--tile) 70%);
+  border: none; border-radius: 8px; color: var(--gold);
+  font-family: var(--display); font-weight: 700;
+  font-size: clamp(22px, 4.2vw, 88px);
+  text-shadow: 3px 4px 0 rgba(0,0,0,0.75);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 4px 10px rgba(0,0,0,0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  position: relative;
+}
+.tile:hover:not(.used) { transform: scale(1.035); filter: brightness(1.15); box-shadow: 0 0 0 3px var(--gold), 0 8px 24px rgba(0,0,0,0.5); z-index: 2; }
+.tile.used { background: var(--tile-used); color: transparent; text-shadow: none; cursor: default; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05); }
+.tile .flag {
+  position: absolute; top: 6px; right: 8px; font-family: var(--body); font-size: clamp(9px, 0.75vw, 13px);
+  color: #111; background: var(--gold); border-radius: 4px; padding: 1px 5px; text-shadow: none; font-weight: 800;
+}
+.tile.used .flag { display: none; }
+
+#roundbar { display: flex; justify-content: center; padding: 0.8vh 0 0; }
+#roundbar .cta {
+  font-family: var(--display); font-size: clamp(16px, 1.6vw, 30px); letter-spacing: 0.05em; text-transform: uppercase;
+  background: var(--gold); color: #1a1300; border: none; border-radius: 999px; padding: 0.4em 1.4em;
+  box-shadow: 0 6px 20px rgba(247,201,72,0.35); animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse { 50% { transform: scale(1.04); } }
+
+/* Scoreboard */
+#scores {
+  display: grid; gap: 0.8vw; padding: 1.2vh 1.2vw 1.4vh;
+  grid-auto-flow: column; grid-auto-columns: 1fr;
+}
+.score {
+  background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04));
+  border: 1px solid var(--border); border-radius: 12px; padding: 0.7vh 0.8vw 0.9vh;
+  text-align: center; position: relative; overflow: hidden; cursor: pointer;
+  transition: transform 0.15s;
+}
+.score:hover { transform: translateY(-2px); }
+.score::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--c, var(--gold)); }
+.score .nm {
+  font-family: var(--display); text-transform: uppercase; letter-spacing: 0.04em;
+  font-size: clamp(12px, 1.3vw, 26px); color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-top: 0.4vh;
+}
+.score .pts { font-family: var(--display); font-weight: 700; font-size: clamp(20px, 2.8vw, 56px); line-height: 1.05; }
+.score .pts.neg { color: var(--red); }
+.score.leader { box-shadow: 0 0 0 2px var(--gold), 0 0 22px rgba(247,201,72,0.35); }
+.score.bump { animation: bump 0.5s ease; }
+@keyframes bump { 30% { transform: scale(1.08); } }
+
+/* Overlays */
+#overlay {
+  position: fixed; inset: 0; top: var(--hdr, 0px); z-index: 50; display: flex; flex-direction: column;
+  background: radial-gradient(ellipse at 50% 30%, #1430c8, #08137a 60%, #040a44);
+  animation: zoomIn 0.28s cubic-bezier(.2,.9,.3,1.2);
+}
+@keyframes zoomIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.ov-top {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 2vh 3vw 0; font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em;
+  font-size: clamp(16px, 2vw, 40px); color: var(--muted);
+}
+.ov-top .val { color: var(--gold); font-size: 1.3em; }
+.timer { height: 10px; margin: 1.5vh 3vw 0; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
+.timer > div { height: 100%; width: 100%; background: linear-gradient(90deg, var(--green), var(--gold), var(--red)); transform-origin: left; }
+.ov-body { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2vh 6vw; text-align: center; gap: 4vh; }
+.clue-text {
+  font-family: var(--body); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(22px, 4vw, 84px); line-height: 1.18; letter-spacing: 0.01em;
+  text-shadow: 3px 4px 0 rgba(0,0,0,0.6); max-width: 92vw;
+}
+.answer {
+  font-family: var(--display); font-weight: 700; color: var(--gold);
+  font-size: clamp(22px, 3.6vw, 76px); text-shadow: 3px 4px 0 rgba(0,0,0,0.6);
+  animation: rise 0.35s ease;
+}
+@keyframes rise { from { transform: translateY(20px); opacity: 0; } }
+.edit-note { color: #111; background: var(--gold); font-weight: 800; padding: 0.3em 0.8em; border-radius: 6px; font-size: clamp(12px, 1.2vw, 20px); }
+.ov-controls { padding: 0 3vw 3vh; display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
+.bigbtn {
+  font-family: var(--display); text-transform: uppercase; letter-spacing: 0.05em;
+  font-size: clamp(16px, 1.7vw, 32px); padding: 0.45em 1.6em; border-radius: 999px; border: none;
+  background: var(--gold); color: #1a1300; box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+}
+.bigbtn.ghost { background: transparent; color: var(--cream); border: 2px solid rgba(255,255,255,0.4); box-shadow: none; }
+.bigbtn:hover { filter: brightness(1.08); }
+.bigbtn:disabled { opacity: 0.4; cursor: default; }
+.judge { display: flex; flex-wrap: wrap; gap: 1vw; justify-content: center; }
+.jcard {
+  background: rgba(0,0,0,0.28); border: 1px solid var(--border); border-radius: 12px;
+  padding: 0.8vh 0.8vw; min-width: 9vw; display: flex; flex-direction: column; align-items: center; gap: 0.6vh;
+  border-top: 5px solid var(--c, var(--gold));
+}
+.jcard .jn { font-family: var(--display); text-transform: uppercase; font-size: clamp(12px, 1.2vw, 24px); }
+.jcard .jk { font-size: clamp(10px, 0.8vw, 14px); color: var(--muted); }
+.jcard .row { display: flex; gap: 0.5vw; }
+.jbtn {
+  border: none; border-radius: 10px; font-weight: 800; font-size: clamp(16px, 1.6vw, 30px);
+  width: clamp(40px, 3.6vw, 70px); height: clamp(36px, 3.2vw, 60px); color: #08130c;
+}
+.jbtn.ok { background: var(--green); }
+.jbtn.no { background: var(--red); color: #fff; }
+.jbtn:disabled { opacity: 0.25; cursor: default; }
+.jcard.wrong { opacity: 0.45; }
+
+.dd-splash {
+  font-family: var(--display); font-weight: 700; text-transform: uppercase; color: var(--gold);
+  font-size: clamp(48px, 11vw, 230px); line-height: 0.95; text-shadow: 6px 8px 0 rgba(0,0,0,0.55);
+  animation: spin 0.9s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes spin { from { transform: rotate(-540deg) scale(0.05); opacity: 0; } to { transform: none; opacity: 1; } }
+.pick { display: flex; flex-wrap: wrap; gap: 0.8vw; justify-content: center; }
+.pick button {
+  font-family: var(--display); text-transform: uppercase; font-size: clamp(14px, 1.5vw, 28px);
+  padding: 0.4em 1em; border-radius: 12px; border: 2px solid var(--border);
+  background: rgba(0,0,0,0.25); color: var(--text); border-top: 6px solid var(--c, var(--gold));
+}
+.pick button.sel { background: var(--gold); color: #1a1300; border-color: var(--gold); }
+.wager { display: flex; align-items: center; gap: 1vw; font-size: clamp(14px, 1.4vw, 26px); }
+.wager input {
+  font-family: var(--display); font-size: clamp(22px, 3vw, 56px); width: 5.5em; text-align: center;
+  border-radius: 12px; border: 3px solid var(--gold); background: rgba(0,0,0,0.35); color: var(--gold); padding: 0.1em 0.3em;
+}
+.hint { color: var(--muted); font-size: clamp(11px, 1vw, 18px); }
+
+/* Setup */
+#setup { flex: 1; overflow: auto; display: flex; justify-content: center; padding: 3vh 2vw; }
+.setup-card {
+  width: min(980px, 96vw); background: rgba(0,0,0,0.25); border: 1px solid var(--border);
+  border-radius: 20px; padding: 3vh 3vw; align-self: flex-start;
+}
+.setup-card h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.04em; color: var(--gold); font-size: clamp(22px, 2.6vw, 44px); margin: 0 0 0.4em; }
+.setup-card p { color: var(--muted); margin: 0.2em 0 1em; line-height: 1.45; }
+.teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 1em 0; }
+.team-row { display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+.team-row input[type=text] {
+  flex: 1; min-width: 0; font-size: 18px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: rgba(0,0,0,0.3); color: var(--text); font-family: var(--body);
+}
+.team-row input[type=color] { width: 40px; height: 40px; border: none; background: none; padding: 0; cursor: pointer; }
+.team-row .x { background: none; border: none; color: var(--muted); font-size: 22px; padding: 0 6px; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 1em 0 1.4em; }
+.opts label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.opts input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--gold); }
+.opts input[type=number] { width: 64px; font-size: 16px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: rgba(0,0,0,0.3); color: var(--text); }
+.warnbox { background: rgba(247,201,72,0.12); border: 1px solid rgba(247,201,72,0.5); border-radius: 12px; padding: 10px 14px; margin: 1em 0; color: var(--cream); }
+.warnbox ul { margin: 0.4em 0 0; padding-left: 1.2em; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 15px; color: var(--muted); }
+kbd { background: rgba(255,255,255,0.12); border: 1px solid var(--border); border-bottom-width: 3px; border-radius: 6px; padding: 1px 7px; font-family: var(--body); font-size: 0.9em; color: var(--text); white-space: nowrap; }
+
+/* Menu drawer */
+#menu { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); z-index: 80; background: #0a1450; border-left: 1px solid var(--border); padding: 20px; overflow: auto; box-shadow: -10px 0 40px rgba(0,0,0,0.5); animation: slide 0.2s ease; }
+@keyframes slide { from { transform: translateX(100%); } }
+#menu h3 { font-family: var(--display); text-transform: uppercase; color: var(--gold); margin: 0.2em 0 0.6em; letter-spacing: 0.04em; }
+#menu .mbtn { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 15px; }
+#menu .mbtn:hover { background: rgba(255,255,255,0.14); }
+#menu .mbtn:disabled { opacity: 0.35; cursor: default; }
+#menu .mbtn.danger { border-color: rgba(255,90,95,0.6); color: #ffb3b5; }
+#menu .sep { height: 1px; background: var(--border); margin: 14px 0; }
+#scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 70; }
+
+/* Dialog */
+#dialog { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.55); }
+#dialog .box { background: #0d1a66; border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; width: min(460px, 92vw); box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+#dialog .box h4 { margin: 0 0 8px; font-family: var(--display); text-transform: uppercase; color: var(--gold); font-size: 24px; letter-spacing: 0.03em; }
+#dialog .box p { color: var(--cream); margin: 0 0 14px; line-height: 1.4; }
+#dialog .box input { width: 100%; font-size: 22px; padding: 8px 10px; border-radius: 8px; border: 2px solid var(--gold); background: rgba(0,0,0,0.3); color: var(--text); margin-bottom: 14px; }
+#dialog .actions { display: flex; justify-content: flex-end; gap: 10px; }
+#dialog .actions button { padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 16px; }
+#dialog .actions button.primary { background: var(--gold); color: #1a1300; border-color: var(--gold); font-weight: 800; }
+#dialog .actions button.danger { background: var(--red); color: #fff; border-color: var(--red); font-weight: 800; }
+
+/* Final */
+.final-title { font-family: var(--display); font-weight: 700; text-transform: uppercase; color: var(--gold); font-size: clamp(36px, 7vw, 140px); text-shadow: 5px 6px 0 rgba(0,0,0,0.55); line-height: 1; }
+.final-cat { font-family: var(--display); text-transform: uppercase; font-size: clamp(24px, 4vw, 80px); color: var(--cream); letter-spacing: 0.03em; }
+.fw-grid { display: flex; flex-wrap: wrap; gap: 1vw; justify-content: center; }
+.fw { background: rgba(0,0,0,0.28); border: 1px solid var(--border); border-top: 6px solid var(--c, var(--gold)); border-radius: 12px; padding: 1vh 1vw; display: flex; flex-direction: column; align-items: center; gap: 0.6vh; min-width: 12vw; }
+.fw .nm { font-family: var(--display); text-transform: uppercase; font-size: clamp(14px, 1.4vw, 28px); }
+.fw .cur { color: var(--muted); font-size: clamp(11px, 0.95vw, 17px); }
+.fw input { font-family: var(--display); font-size: clamp(18px, 2vw, 40px); width: 5em; text-align: center; border-radius: 10px; border: 2px solid var(--gold); background: rgba(0,0,0,0.35); color: var(--gold); padding: 0.1em; }
+.fw .res { font-family: var(--display); font-size: clamp(16px, 1.6vw, 32px); }
+.fw .res.up { color: var(--green); } .fw .res.down { color: var(--red); }
+.podium { display: flex; flex-direction: column; gap: 1.2vh; width: min(900px, 90vw); }
+.prow { display: flex; align-items: center; gap: 1.5vw; background: rgba(0,0,0,0.28); border-radius: 14px; padding: 1vh 1.5vw; border-left: 10px solid var(--c, var(--gold)); }
+.prow .rk { font-family: var(--display); font-size: clamp(22px, 3vw, 60px); color: var(--muted); width: 2.2em; }
+.prow .nm { flex: 1; font-family: var(--display); text-transform: uppercase; font-size: clamp(20px, 2.6vw, 52px); text-align: left; }
+.prow .pt { font-family: var(--display); font-weight: 700; font-size: clamp(22px, 3vw, 60px); color: var(--gold); }
+.prow.win { background: rgba(247,201,72,0.18); box-shadow: 0 0 0 2px var(--gold); }
+.prow.win .rk { color: var(--gold); }
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 200; }
+
+@media (max-width: 700px) {
+  header { flex-wrap: wrap; }
+  .round-tag { margin-left: 0; }
+  #scores { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="none" stroke="#f7c948" stroke-width="3"/>
+        <circle cx="32" cy="32" r="22" fill="none" stroke="#f7c948" stroke-width="1.2" opacity=".55"/>
+        <polygon points="32,6 37,32 32,58 27,32" fill="#f7c948"/>
+        <polygon points="32,6 37,32 27,32" fill="#fff8e7"/>
+        <polygon points="6,32 32,28 58,32 32,36" fill="#c8b47e" opacity=".85"/>
+        <circle cx="32" cy="32" r="3.2" fill="#050b3a" stroke="#f7c948" stroke-width="1.5"/>
+      </svg>
+      <div><h1 id="title">Scout Jeopardy</h1><small id="subtitle"></small></div>
+    </div>
+    <div class="round-tag" id="roundTag">Setup</div>
+    <button class="hbtn" id="undoBtn" title="Undo (U)">&#8630; Undo</button>
+    <button class="hbtn" id="soundBtn" title="Sound on/off (M)">&#128266;</button>
+    <button class="hbtn" id="fsBtn" title="Full screen (F)">&#x26F6;</button>
+    <button class="hbtn" id="menuBtn" title="Menu">&#9776; Menu</button>
+  </header>
+
+  <section id="setup">
+    <div class="setup-card">
+      <h2>Set up the patrols</h2>
+      <p>Name each patrol and pick a color. Remove any patrol with no one there tonight (&times;), or add one back. You can have 2 to 8 patrols, and you can add or remove patrols mid-game from the Menu. Click a patrol's score during the game to fix it by hand.</p>
+      <div class="teams" id="teamList"></div>
+      <button class="hbtn" id="addTeam">+ Add patrol</button>
+      <div class="opts">
+        <label><input type="checkbox" id="optDouble" checked> Play Double Jeopardy round</label>
+        <label><input type="checkbox" id="optDD" checked> Daily Doubles</label>
+        <label><input type="checkbox" id="optTimer"> Clue timer, <input type="number" id="optTimerSecs" min="5" max="60" value="15"> sec</label>
+        <label><input type="checkbox" id="optSound" checked> Sound effects</label>
+      </div>
+      <div id="editWarn"></div>
+      <button class="bigbtn" id="startBtn">Start the game &#9654;</button>
+      <div style="height:2.4em"></div>
+      <h2 style="font-size:22px">Host controls</h2>
+      <div class="keys">
+        <kbd>Click a dollar value</kbd><span>Open that clue</span>
+        <kbd>Space</kbd><span>Show the correct response</span>
+        <kbd>1</kbd>&ndash;<kbd>8</kbd><span style="grid-column:2">Patrol 1&ndash;8 answered correctly (adds points, closes clue)</span>
+        <kbd>Shift</kbd>+<kbd>1</kbd>&ndash;<kbd>8</kbd><span style="grid-column:2">Patrol answered wrong (subtracts points, clue stays open)</span>
+        <kbd>Esc</kbd><span>Close the clue with no points</span>
+        <kbd>U</kbd><span>Undo the last change</span>
+        <kbd>F</kbd><span>Full screen</span>
+        <kbd>M</kbd><span>Sound on or off</span>
+      </div>
+    </div>
+  </section>
+
+  <main id="game" class="hidden">
+    <div id="board"></div>
+    <div id="roundbar"></div>
+  </main>
+  <div id="scores" class="hidden"></div>
+</div>
+
+<div id="overlay" class="hidden"></div>
+<div id="scrim" class="hidden"></div>
+<div id="menu" class="hidden"></div>
+<div id="dialog" class="hidden"></div>
+<canvas id="confetti" class="hidden"></canvas>
+
+<script>
+(() => {
+"use strict";
+const STORE_KEY = "troop380-jeopardy-v1";
+const DEFAULT_COLORS = ["#f1ece0", "#4cc9f0", "#f77f00", "#a1887f", "#b5e48c", "#c77dff", "#ffd166", "#ff8fab"];
+const DEFAULT_PATROLS = ["The Marshmallows", "The Birds", "The Octonauts", "The Sneaky Squirrels", "The Gooses"];
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString();
+
+/* ---------------- State ---------------- */
+let state = load() || freshState();
+let history = [];
+let timerHandle = null;
+
+function freshState() {
+  return {
+    screen: "setup",
+    round: 0,
+    teams: DEFAULT_PATROLS.map((name, i) => ({ name, color: DEFAULT_COLORS[i], score: 0 })),
+    used: [[], []],
+    dd: [[], []],
+    current: null,
+    final: null,
+    settings: { sound: true, timer: false, timerSecs: 15, doubleRound: true, dailyDoubles: true }
+  };
+}
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s && s.teams) { history = []; return s; } } catch (e) {}
+  return null;
+}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+function snapshot() { history.push(JSON.stringify(state)); if (history.length > 80) history.shift(); }
+function undo() {
+  if (!history.length) return;
+  state = JSON.parse(history.pop());
+  stopTimer(); save(); render(); sfx.tick();
+}
+function commit() { save(); render(); }
+
+const roundData = () => GAME.rounds[state.round];
+const clueId = (c, r) => c + "-" + r;
+const getClue = (rd, c, r) => GAME.rounds[rd].categories[c].clues[r];
+const lastRound = () => (state.settings.doubleRound ? 1 : 0);
+
+/* ---------------- Sound (WebAudio, generated) ---------------- */
+let actx = null;
+function ac() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (actx.state === "suspended") actx.resume(); return actx; }
+function tone(freq, dur, type = "sine", vol = 0.18, when = 0, slideTo = null) {
+  if (!state.settings.sound) return;
+  const a = ac(); if (!a) return;
+  const t0 = a.currentTime + when;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+const sfx = {
+  open() { [523, 659, 784].forEach((f, i) => tone(f, 0.18, "triangle", 0.15, i * 0.06)); },
+  reveal() { tone(880, 0.25, "sine", 0.14); tone(1320, 0.35, "sine", 0.08, 0.08); },
+  right() { tone(784, 0.16, "triangle", 0.2); tone(1047, 0.32, "triangle", 0.2, 0.13); tone(1568, 0.4, "sine", 0.08, 0.2); },
+  wrong() { tone(150, 0.45, "sawtooth", 0.16); tone(110, 0.5, "square", 0.08, 0.05); },
+  dd() { tone(200, 0.9, "sawtooth", 0.12, 0, 1600); [0, 0.12, 0.24, 0.36].forEach((t, i) => tone(1047 + i * 130, 0.15, "triangle", 0.1, 0.9 + t)); },
+  tick() { tone(1200, 0.05, "square", 0.05); },
+  timeup() { tone(220, 0.7, "square", 0.14); tone(233, 0.7, "square", 0.1); },
+  fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i === 5 ? 0.7 : 0.18, "triangle", 0.18, i * 0.15)); },
+  think(secs) {
+    // An original, gentle "thinking" loop for Final Jeopardy.
+    const notes = [392, 523, 392, 330, 392, 523, 587, 523, 392, 523, 392, 330, 349, 330, 294, 262];
+    const beat = secs / 64;
+    for (let i = 0; i < 64; i++) tone(notes[i % 16], beat * 0.9, "triangle", 0.09, i * beat);
+  }
+};
+
+/* ---------------- Rendering ---------------- */
+function render() {
+  $("#title").textContent = GAME.title;
+  $("#subtitle").textContent = GAME.subtitle;
+  document.title = GAME.title;
+  $("#soundBtn").innerHTML = state.settings.sound ? "&#128266;" : "&#128263;";
+  $("#undoBtn").disabled = !history.length;
+  const s = state.screen;
+  $("#setup").classList.toggle("hidden", s !== "setup");
+  $("#game").classList.toggle("hidden", s !== "board");
+  $("#scores").classList.toggle("hidden", s === "setup");
+  $("#roundTag").textContent = s === "setup" ? "Setup" : s === "board" ? roundData().name : "Final Jeopardy!";
+  if (s === "setup") renderSetup();
+  if (s === "board") renderBoard();
+  if (s !== "setup") renderScores();
+  renderOverlay();
+}
+
+function renderSetup() {
+  const list = $("#teamList");
+  list.innerHTML = state.teams.map((t, i) => `
+    <div class="team-row">
+      <input type="color" value="${esc(t.color)}" data-i="${i}" data-k="color" aria-label="Patrol color">
+      <input type="text" value="${esc(t.name)}" data-i="${i}" data-k="name" maxlength="28" aria-label="Patrol name">
+      <button class="x" data-rm="${i}" title="Remove" ${state.teams.length <= 2 ? "disabled" : ""}>&times;</button>
+    </div>`).join("");
+  $("#addTeam").disabled = state.teams.length >= 8;
+  $("#optDouble").checked = state.settings.doubleRound;
+  $("#optDD").checked = state.settings.dailyDoubles;
+  $("#optTimer").checked = state.settings.timer;
+  $("#optTimerSecs").value = state.settings.timerSecs;
+  $("#optSound").checked = state.settings.sound;
+  const edits = [];
+  GAME.rounds.forEach((rd, ri) => rd.categories.forEach((cat, ci) => cat.clues.forEach((cl, r) => {
+    if (cl.edit) edits.push(`${rd.name} › ${cat.name} › $${rd.values[r]}`);
+  })));
+  $("#editWarn").innerHTML = edits.length ? `<div class="warnbox"><strong>${edits.length} clue${edits.length > 1 ? "s" : ""} still marked to fill in</strong> (edit the GAME block at the top of index.html):<ul>${edits.map((e) => "<li>" + esc(e) + "</li>").join("")}</ul></div>` : "";
+}
+
+function renderBoard() {
+  const rd = roundData();
+  const board = $("#board");
+  let html = rd.categories.map((c) => `<div class="cat">${esc(c.name)}</div>`).join("");
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 6; c++) {
+      const id = clueId(c, r);
+      const used = state.used[state.round].includes(id);
+      const cl = rd.categories[c].clues[r];
+      html += `<button class="tile${used ? " used" : ""}" data-c="${c}" data-r="${r}" ${used ? "disabled" : ""} aria-label="${esc(rd.categories[c].name)} for ${rd.values[r]}">${used ? "" : "$" + rd.values[r]}${cl.edit ? '<span class="flag">EDIT</span>' : ""}</button>`;
+    }
+  }
+  board.innerHTML = html;
+  const done = state.used[state.round].length >= 30;
+  const bar = $("#roundbar");
+  if (done) {
+    bar.innerHTML = state.round < lastRound()
+      ? `<button class="cta" data-act="next-round">Start ${esc(GAME.rounds[state.round + 1].name)} &#9654;</button>`
+      : `<button class="cta" data-act="to-final">Go to Final Jeopardy &#9654;</button>`;
+  } else bar.innerHTML = "";
+}
+
+function renderScores() {
+  const max = Math.max(...state.teams.map((t) => t.score));
+  const anyPts = state.teams.some((t) => t.score !== 0);
+  $("#scores").innerHTML = state.teams.map((t, i) => `
+    <div class="score${anyPts && t.score === max ? " leader" : ""}" style="--c:${esc(t.color)}" data-score="${i}" title="Click to adjust">
+      <div class="nm">${i + 1}. ${esc(t.name)}</div>
+      <div class="pts${t.score < 0 ? " neg" : ""}">${fmt(t.score)}</div>
+    </div>`).join("");
+}
+
+function bump(i) {
+  const el = document.querySelector(`[data-score="${i}"]`);
+  if (el) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+}
+
+/* ---------------- Overlay (clue, daily double, final) ---------------- */
+function renderOverlay() {
+  const ov = $("#overlay");
+  document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px");
+  const cur = state.current;
+  if (state.screen === "final") { ov.classList.remove("hidden"); ov.innerHTML = finalHTML(); afterFinalRender(); return; }
+  if (state.screen === "results") { ov.classList.remove("hidden"); ov.innerHTML = resultsHTML(); return; }
+  if (!cur || state.screen !== "board") { ov.classList.add("hidden"); ov.innerHTML = ""; stopTimer(); return; }
+  ov.classList.remove("hidden");
+  const rd = roundData();
+  const cl = rd.categories[cur.c].clues[cur.r];
+  const catName = rd.categories[cur.c].name;
+  if (cur.mode === "dd-splash") {
+    ov.innerHTML = `<div class="ov-top"><span>${esc(catName)}</span><span class="val">$${rd.values[cur.r]}</span></div>
+      <div class="ov-body"><div class="dd-splash">Daily<br>Double!</div></div>
+      <div class="ov-controls"><button class="bigbtn" data-act="dd-wager">Make a wager &#9654;</button></div>`;
+    return;
+  }
+  if (cur.mode === "dd-wager") {
+    const t = cur.ddTeam;
+    const maxW = t == null ? 0 : ddMax(t);
+    ov.innerHTML = `<div class="ov-top"><span>${esc(catName)}</span><span>Daily Double</span></div>
+      <div class="ov-body">
+        <div class="final-cat">Which patrol picked it?</div>
+        <div class="pick">${state.teams.map((tm, i) => `<button style="--c:${esc(tm.color)}" class="${t === i ? "sel" : ""}" data-ddteam="${i}">${esc(tm.name)}</button>`).join("")}</div>
+        ${t == null ? "" : `<div class="wager"><span>Wager: $</span><input id="ddWager" type="number" min="5" max="${maxW}" step="5" value="${Math.min(cur.ddWager || rd.values[cur.r], maxW)}"><span class="hint">from $5 up to $${maxW.toLocaleString()}</span></div>
+        <div class="pick"><button data-act="dd-true">True Daily Double ($${maxW.toLocaleString()})</button></div>`}
+      </div>
+      <div class="ov-controls"><button class="bigbtn" data-act="dd-go" ${t == null ? "disabled" : ""}>Show the clue &#9654;</button></div>`;
+    const inp = $("#ddWager"); if (inp) { inp.focus(); inp.select(); }
+    return;
+  }
+  // clue / dd-clue
+  const isDD = cur.mode === "dd-clue";
+  const val = isDD ? cur.ddWager : rd.values[cur.r];
+  const teamsToJudge = isDD ? [cur.ddTeam] : state.teams.map((_, i) => i);
+  ov.innerHTML = `<div class="ov-top"><span>${esc(catName)}</span><span class="val">${isDD ? "Daily Double · " : ""}$${val.toLocaleString()}</span></div>
+    ${state.settings.timer && !isDD ? '<div class="timer"><div id="timerBar"></div></div>' : ""}
+    <div class="ov-body">
+      ${cl.edit ? '<div class="edit-note">PLACEHOLDER CLUE: edit it in index.html</div>' : ""}
+      <div class="clue-text">${esc(cl.q)}</div>
+      ${cur.revealed ? `<div class="answer">${esc(cl.a)}</div>` : ""}
+    </div>
+    <div class="ov-controls">
+      ${cur.revealed ? "" : '<button class="bigbtn" data-act="reveal">Show response <span class="hint" style="color:#5a4300">(Space)</span></button>'}
+      <div class="judge">${teamsToJudge.map((i) => {
+        const tm = state.teams[i]; const wrong = (cur.wrong || []).includes(i);
+        return `<div class="jcard${wrong ? " wrong" : ""}" style="--c:${esc(tm.color)}">
+          <div class="jn">${esc(tm.name)}</div>
+          <div class="row"><button class="jbtn ok" data-ok="${i}" title="Correct" ${wrong ? "disabled" : ""}>&#10003;</button><button class="jbtn no" data-no="${i}" title="Wrong" ${wrong ? "disabled" : ""}>&#10007;</button></div>
+          <div class="jk">${isDD ? "" : `key ${i + 1} / Shift+${i + 1}`}</div></div>`;
+      }).join("")}</div>
+      ${isDD ? "" : '<button class="bigbtn ghost" data-act="close">No one got it &middot; close (Esc)</button>'}
+    </div>`;
+  if (state.settings.timer && !isDD && !cur.revealed) startTimer(); else stopTimer();
+}
+
+function ddMax(t) {
+  const rd = roundData();
+  return Math.max(state.teams[t].score, rd.values[rd.values.length - 1]);
+}
+
+function startTimer() {
+  stopTimer();
+  const bar = $("#timerBar"); if (!bar) return;
+  const total = state.settings.timerSecs * 1000;
+  const start = performance.now();
+  let lastSec = null;
+  const step = () => {
+    const el = performance.now() - start;
+    const frac = Math.max(0, 1 - el / total);
+    const b = $("#timerBar"); if (!b) return;
+    b.style.transform = `scaleX(${frac})`;
+    const secLeft = Math.ceil((total - el) / 1000);
+    if (secLeft <= 5 && secLeft > 0 && secLeft !== lastSec) { lastSec = secLeft; sfx.tick(); }
+    if (frac <= 0) { sfx.timeup(); timerHandle = null; return; }
+    timerHandle = requestAnimationFrame(step);
+  };
+  timerHandle = requestAnimationFrame(step);
+}
+function stopTimer() { if (timerHandle) cancelAnimationFrame(timerHandle); timerHandle = null; }
+
+/* ---------------- Game actions ---------------- */
+function startGame() {
+  readSetup();
+  snapshot();
+  state.screen = "board"; state.round = 0; state.used = [[], []]; state.current = null; state.final = null;
+  state.teams.forEach((t) => (t.score = 0));
+  state.dd = [placeDD(0), placeDD(1)];
+  sfx.fanfare();
+  commit();
+}
+function placeDD(rd) {
+  if (!state.settings.dailyDoubles) return [];
+  const n = GAME.rounds[rd].dailyDoubles || 0;
+  const pool = [];
+  for (let c = 0; c < 6; c++) for (let r = 1; r < 5; r++) if (!getClue(rd, c, r).edit) pool.push(clueId(c, r));
+  const picks = [];
+  while (picks.length < n && pool.length) {
+    const id = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    if (picks.some((p) => p.split("-")[0] === id.split("-")[0])) continue; // one per category
+    picks.push(id);
+  }
+  return picks;
+}
+function openClue(c, r) {
+  const id = clueId(c, r);
+  if (state.used[state.round].includes(id) || state.current) return;
+  snapshot();
+  const isDD = (state.dd[state.round] || []).includes(id);
+  state.current = { c, r, mode: isDD ? "dd-splash" : "clue", revealed: false, wrong: [], ddTeam: null, ddWager: null };
+  isDD ? sfx.dd() : sfx.open();
+  commit();
+}
+function finishClue() {
+  const cur = state.current;
+  state.used[state.round].push(clueId(cur.c, cur.r));
+  state.current = null;
+}
+function judge(i, correct) {
+  const cur = state.current; if (!cur || i >= state.teams.length) return;
+  if (cur.mode !== "clue" && cur.mode !== "dd-clue") return;
+  if (cur.mode === "dd-clue" && i !== cur.ddTeam) return;
+  if ((cur.wrong || []).includes(i)) return;
+  snapshot();
+  const val = cur.mode === "dd-clue" ? cur.ddWager : roundData().values[cur.r];
+  if (correct) {
+    state.teams[i].score += val; sfx.right(); finishClue();
+  } else {
+    state.teams[i].score -= val; sfx.wrong();
+    cur.wrong = [...(cur.wrong || []), i];
+    if (cur.mode === "dd-clue") { cur.revealed = true; finishClue(); }
+  }
+  commit(); bump(i);
+}
+function reveal() {
+  const cur = state.current; if (!cur || cur.revealed || (cur.mode !== "clue" && cur.mode !== "dd-clue")) return;
+  snapshot(); cur.revealed = true; sfx.reveal(); commit();
+}
+function closeClue() {
+  const cur = state.current; if (!cur) return;
+  if (cur.mode === "dd-splash" || cur.mode === "dd-wager" || cur.mode === "dd-clue") return; // a Daily Double must be judged (or undone)
+  snapshot(); finishClue(); commit();
+}
+function nextRound() { snapshot(); state.round = 1; state.current = null; sfx.fanfare(); commit(); }
+function toFinal() {
+  snapshot();
+  state.current = null;
+  state.screen = "final";
+  state.final = { stage: "wager", wagers: state.teams.map(() => 0), result: state.teams.map(() => null), start: state.teams.map((t) => t.score) };
+  sfx.dd(); commit();
+}
+
+/* ---------------- Final Jeopardy ---------------- */
+function finalHTML() {
+  const f = state.final;
+  if (f.stage === "wager") {
+    return `<div class="ov-top"><span>Final Jeopardy</span><span>Enter wagers</span></div>
+      <div class="ov-body">
+        <div class="final-title">Final Jeopardy!</div>
+        <div class="final-cat">${esc(GAME.final.category)}</div>
+        <div class="hint">Each patrol writes its wager secretly, then the host types them in. A patrol can bet $0 up to its score (patrols at $0 or below bet $0).</div>
+        <div class="fw-grid">${state.teams.map((t, i) => {
+          const mx = Math.max(0, t.score);
+          return `<div class="fw" style="--c:${esc(t.color)}"><div class="nm">${esc(t.name)}</div><div class="cur">has ${fmt(t.score)}</div>
+            <input type="password" inputmode="numeric" data-fw="${i}" value="${f.wagers[i] || ""}" placeholder="0" ${mx === 0 ? "disabled" : ""} aria-label="Wager for ${esc(t.name)}"><div class="cur">max $${mx.toLocaleString()}</div></div>`;
+        }).join("")}</div>
+        <div id="fwErr" class="edit-note hidden"></div>
+      </div>
+      <div class="ov-controls"><button class="bigbtn" data-act="final-lock">Lock wagers &amp; show the clue &#9654;</button></div>`;
+  }
+  if (f.stage === "clue") {
+    return `<div class="ov-top"><span>${esc(GAME.final.category)}</span><span>Final Jeopardy</span></div>
+      <div class="timer"><div id="finalBar"></div></div>
+      <div class="ov-body"><div class="clue-text">${esc(GAME.final.q)}</div></div>
+      <div class="ov-controls"><div class="pick"><button data-act="final-think">&#9201; Start 30-second clock</button></div><button class="bigbtn" data-act="final-judge">Show the response &#9654;</button></div>`;
+  }
+  // judge
+  const allJudged = f.result.every((r) => r !== null);
+  return `<div class="ov-top"><span>${esc(GAME.final.category)}</span><span>Final Jeopardy</span></div>
+    <div class="ov-body">
+      <div class="clue-text" style="font-size:clamp(16px,2.2vw,44px)">${esc(GAME.final.q)}</div>
+      <div class="answer">${esc(GAME.final.a)}</div>
+      <div class="fw-grid">${state.teams.map((t, i) => {
+        const r = f.result[i];
+        return `<div class="fw" style="--c:${esc(t.color)}"><div class="nm">${esc(t.name)}</div>
+          <div class="cur">wagered $${(f.wagers[i] || 0).toLocaleString()}</div>
+          ${r === null ? `<div class="row" style="display:flex;gap:8px"><button class="jbtn ok" data-fok="${i}">&#10003;</button><button class="jbtn no" data-fno="${i}">&#10007;</button></div>`
+            : `<div class="res ${r ? "up" : "down"}">${r ? "+" : "−"}$${(f.wagers[i] || 0).toLocaleString()} → ${fmt(t.score)}</div>`}
+        </div>`;
+      }).join("")}</div>
+    </div>
+    <div class="ov-controls"><button class="bigbtn" data-act="results" ${allJudged ? "" : "disabled"}>Final standings &#9654;</button></div>`;
+}
+function afterFinalRender() {
+  const f = state.final;
+  if (f.stage === "wager") { const first = document.querySelector("[data-fw]:not([disabled])"); if (first) first.focus(); }
+}
+function lockWagers() {
+  const f = state.final;
+  const errs = [];
+  const wagers = state.teams.map((t, i) => {
+    const inp = document.querySelector(`[data-fw="${i}"]`);
+    const v = inp && !inp.disabled ? parseInt(inp.value || "0", 10) : 0;
+    const mx = Math.max(0, t.score);
+    if (isNaN(v) || v < 0 || v > mx) errs.push(`${t.name}: wager must be $0 to $${mx.toLocaleString()}`);
+    return isNaN(v) ? 0 : v;
+  });
+  if (errs.length) { const e = $("#fwErr"); e.textContent = errs.join(" · "); e.classList.remove("hidden"); sfx.wrong(); return; }
+  snapshot(); f.wagers = wagers; f.stage = "clue"; sfx.open(); commit();
+}
+function finalThink() {
+  const bar = $("#finalBar"); if (!bar) return;
+  sfx.think(30);
+  bar.style.transition = "none"; bar.style.transform = "scaleX(1)";
+  void bar.offsetWidth;
+  bar.style.transition = "transform 30s linear"; bar.style.transform = "scaleX(0)";
+  setTimeout(() => { if (state.screen === "final" && state.final.stage === "clue") sfx.timeup(); }, 30000);
+}
+function finalJudge(i, ok) {
+  const f = state.final; if (f.result[i] !== null) return;
+  snapshot();
+  f.result[i] = ok;
+  state.teams[i].score += ok ? (f.wagers[i] || 0) : -(f.wagers[i] || 0);
+  ok ? sfx.right() : sfx.wrong();
+  commit(); bump(i);
+}
+function resultsHTML() {
+  const ranked = state.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.score - a.score);
+  const top = ranked[0].score;
+  const winners = ranked.filter((t) => t.score === top);
+  return `<div class="ov-body">
+      <div class="final-title" style="font-size:clamp(30px,5vw,100px)">${winners.length > 1 ? "It’s a tie!" : esc(winners[0].name) + " wins!"}</div>
+      <div class="podium">${ranked.map((t, k) => `<div class="prow${t.score === top ? " win" : ""}" style="--c:${esc(t.color)}"><div class="rk">#${ranked.findIndex((x) => x.score === t.score) + 1}</div><div class="nm">${esc(t.name)}</div><div class="pt">${fmt(t.score)}</div></div>`).join("")}</div>
+    </div>
+    <div class="ov-controls"><div class="pick"><button data-act="back-final">&#8630; Back</button><button data-act="new-game">New game (same patrols)</button></div></div>`;
+}
+function showResults() { snapshot(); state.screen = "results"; commit(); sfx.fanfare(); confetti(); }
+
+/* ---------------- Setup ---------------- */
+function readSetup() {
+  document.querySelectorAll("#teamList [data-k]").forEach((el) => {
+    const i = +el.dataset.i; const k = el.dataset.k;
+    if (state.teams[i]) state.teams[i][k] = k === "name" ? (el.value.trim() || "Patrol " + (i + 1)) : el.value;
+  });
+  state.settings.doubleRound = $("#optDouble").checked;
+  state.settings.dailyDoubles = $("#optDD").checked;
+  state.settings.timer = $("#optTimer").checked;
+  state.settings.timerSecs = Math.min(60, Math.max(5, parseInt($("#optTimerSecs").value || "15", 10)));
+  state.settings.sound = $("#optSound").checked;
+}
+
+/* ---------------- Menu & dialogs ---------------- */
+function openMenu() {
+  const m = $("#menu");
+  const inGame = state.screen !== "setup";
+  m.innerHTML = `<h3>Menu</h3>
+    ${inGame ? `<div class="hint" style="margin:4px 0 6px">Patrols</div>
+      ${state.teams.map((t, i) => `<div style="display:flex;gap:6px;align-items:center"><button class="mbtn" style="flex:1;border-left:6px solid ${esc(t.color)}" data-mren="${i}">${esc(t.name)} <span class="hint">(${fmt(t.score)})</span></button><button class="mbtn" style="width:auto" data-mrm="${i}" title="Remove this patrol" ${state.teams.length <= 2 ? "disabled" : ""}>&times;</button></div>`).join("")}
+      ${state.teams.length < 8 ? `<button class="mbtn" data-m="add">+ Add a patrol</button>` : ""}
+      <div class="hint" style="font-size:12px">Click a name to rename it, or &times; to drop a patrol with no one there.</div>
+      <div class="sep"></div>` : ""}
+    ${state.screen === "board" && state.round === 0 && state.settings.doubleRound ? `<button class="mbtn" data-m="next">&#9193; Skip to ${esc(GAME.rounds[1].name)}</button>` : ""}
+    ${state.screen === "board" ? `<button class="mbtn" data-m="final">&#9193; Skip to Final Jeopardy</button>` : ""}
+    ${state.screen === "final" || state.screen === "results" ? `<button class="mbtn" data-m="board">&#8617; Back to the board</button>` : ""}
+    <div class="sep"></div>
+    <button class="mbtn" data-m="sound">${state.settings.sound ? "&#128263; Turn sound off" : "&#128266; Turn sound on"}</button>
+    <button class="mbtn" data-m="timer">&#9201; Clue timer: ${state.settings.timer ? "on (" + state.settings.timerSecs + "s)" : "off"}</button>
+    <button class="mbtn" data-m="fs">&#x26F6; Full screen</button>
+    <div class="sep"></div>
+    ${inGame ? `<button class="mbtn" data-m="setup">&#9881; Back to setup (keeps patrols)</button>` : ""}
+    <button class="mbtn danger" data-m="reset">&#9888; Reset everything</button>
+    <div class="sep"></div>
+    <div class="hint" style="font-size:13px;line-height:1.5">Shortcuts: Space shows the response &middot; 1&ndash;8 correct &middot; Shift+1&ndash;8 wrong &middot; Esc closes &middot; U undo &middot; F full screen &middot; M sound.<br>The game saves itself in this browser, so a refresh won't lose scores.</div>`;
+  m.classList.remove("hidden"); $("#scrim").classList.remove("hidden");
+}
+function closeMenu() { $("#menu").classList.add("hidden"); $("#scrim").classList.add("hidden"); }
+
+function dialog({ title, text = "", input = null, okText = "OK", danger = false, cancel = true }) {
+  return new Promise((resolve) => {
+    const d = $("#dialog");
+    d.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h4>${esc(title)}</h4>${text ? `<p>${esc(text)}</p>` : ""}
+      ${input !== null ? `<input id="dlgInput" value="${esc(input)}">` : ""}
+      <div class="actions">${cancel ? '<button data-d="0">Cancel</button>' : ""}<button data-d="1" class="${danger ? "danger" : "primary"}">${esc(okText)}</button></div></div>`;
+    d.classList.remove("hidden");
+    const inp = $("#dlgInput"); if (inp) { inp.focus(); inp.select(); }
+    const done = (ok) => { d.classList.add("hidden"); d.innerHTML = ""; d.onclick = null; d.onkeydown = null; resolve(ok ? (inp ? inp.value : true) : null); };
+    d.onclick = (e) => { const b = e.target.closest("[data-d]"); if (b) done(b.dataset.d === "1"); else if (e.target === d && cancel) done(false); };
+    d.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); done(true); } if (e.key === "Escape") { e.preventDefault(); done(false); } e.stopPropagation(); };
+    if (!inp) d.querySelector('[data-d="1"]').focus();
+  });
+}
+
+async function adjustScore(i) {
+  const t = state.teams[i];
+  const v = await dialog({ title: "Adjust " + t.name, text: "Type a new score (like 700), or +100 / -100 to add or take away points.", input: String(t.score), okText: "Save" });
+  if (v === null) return;
+  const s = v.trim().replace(/[$,\s]/g, "").replace("\u2212", "-");
+  if (!/^[+-]?\d+$/.test(s)) return;
+  const n = /^[+-]/.test(s) ? t.score + parseInt(s, 10) : parseInt(s, 10);
+  snapshot(); t.score = n; commit(); bump(i);
+}
+
+async function removePatrol(i) {
+  const t = state.teams[i];
+  if (!t || state.teams.length <= 2) return;
+  const yes = await dialog({ title: "Remove " + t.name + "?", text: "Their score is dropped. Undo (U) brings them back.", okText: "Remove", danger: true });
+  if (!yes) return;
+  snapshot();
+  state.teams.splice(i, 1);
+  if (state.final) ["wagers", "result", "start"].forEach((k) => state.final[k] && state.final[k].splice(i, 1));
+  commit(); openMenu();
+}
+function addPatrol() {
+  if (state.teams.length >= 8) return;
+  snapshot();
+  const n = state.teams.length;
+  state.teams.push({ name: "Patrol " + (n + 1), color: DEFAULT_COLORS[n % 8], score: 0 });
+  if (state.final) { state.final.wagers.push(0); state.final.result.push(null); state.final.start.push(0); }
+  commit(); openMenu();
+}
+
+function toggleFS() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen && document.exitFullscreen();
+}
+
+/* ---------------- Confetti ---------------- */
+function confetti() {
+  const cv = $("#confetti"); const ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return;
+  cv.width = innerWidth; cv.height = innerHeight; cv.classList.remove("hidden");
+  const cols = ["#f7c948", "#ffffff", "#3ddc84", "#ff5a5f", "#8ecae6", "#c8b47e", ...state.teams.map((t) => t.color)];
+  const P = Array.from({ length: 220 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.6, w: 6 + Math.random() * 8, h: 8 + Math.random() * 10, vy: 2 + Math.random() * 4, vx: -2 + Math.random() * 4, r: Math.random() * 6, vr: -0.2 + Math.random() * 0.4, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now();
+  (function frame(now) {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    P.forEach((p) => { p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
+    if (now - t0 < 6000) requestAnimationFrame(frame); else { ctx.clearRect(0, 0, cv.width, cv.height); cv.classList.add("hidden"); }
+  })(t0);
+}
+
+/* ---------------- Events ---------------- */
+document.addEventListener("click", async (e) => {
+  const t = e.target;
+  const tile = t.closest(".tile");
+  if (tile && !tile.disabled) return openClue(+tile.dataset.c, +tile.dataset.r);
+  const ok = t.closest("[data-ok]"); if (ok) return judge(+ok.dataset.ok, true);
+  const no = t.closest("[data-no]"); if (no) return judge(+no.dataset.no, false);
+  const fok = t.closest("[data-fok]"); if (fok) return finalJudge(+fok.dataset.fok, true);
+  const fno = t.closest("[data-fno]"); if (fno) return finalJudge(+fno.dataset.fno, false);
+  const sc = t.closest("[data-score]"); if (sc) return adjustScore(+sc.dataset.score);
+  const ddt = t.closest("[data-ddteam]");
+  if (ddt) { const w = $("#ddWager"); if (w) state.current.ddWager = parseInt(w.value, 10) || null; state.current.ddTeam = +ddt.dataset.ddteam; return commit(); }
+  const rm = t.closest("[data-rm]");
+  if (rm) { readSetup(); state.teams.splice(+rm.dataset.rm, 1); return commit(); }
+  const mrm = t.closest("[data-mrm]"); if (mrm) { closeMenu(); return removePatrol(+mrm.dataset.mrm); }
+  const mren = t.closest("[data-mren]");
+  if (mren) {
+    closeMenu(); const i = +mren.dataset.mren;
+    const v = await dialog({ title: "Rename patrol", input: state.teams[i].name, okText: "Save" });
+    if (v && v.trim()) { snapshot(); state.teams[i].name = v.trim().slice(0, 28); commit(); }
+    return;
+  }
+  const m = t.closest("[data-m]");
+  if (m) {
+    closeMenu();
+    const k = m.dataset.m;
+    if (k === "add") return addPatrol();
+    if (k === "next") return nextRound();
+    if (k === "final") return toFinal();
+    if (k === "board") { snapshot(); state.screen = "board"; state.final = null; return commit(); }
+    if (k === "sound") { state.settings.sound = !state.settings.sound; return commit(); }
+    if (k === "timer") { state.settings.timer = !state.settings.timer; return commit(); }
+    if (k === "fs") return toggleFS();
+    if (k === "setup") { snapshot(); state.screen = "setup"; state.current = null; return commit(); }
+    if (k === "reset") {
+      const yes = await dialog({ title: "Reset everything?", text: "This clears all scores, patrols, and progress. You can't undo it.", okText: "Reset", danger: true });
+      if (yes) { const keepSound = state.settings.sound; state = freshState(); state.settings.sound = keepSound; history = []; commit(); }
+      return;
+    }
+  }
+  const a = t.closest("[data-act]"); if (!a) return;
+  switch (a.dataset.act) {
+    case "reveal": return reveal();
+    case "close": return closeClue();
+    case "next-round": return nextRound();
+    case "to-final": return toFinal();
+    case "dd-wager": snapshot(); state.current.mode = "dd-wager"; return commit();
+    case "dd-true": { const w = $("#ddWager"); if (w) w.value = ddMax(state.current.ddTeam); return; }
+    case "dd-go": {
+      const cur = state.current; const w = parseInt(($("#ddWager") || {}).value, 10); const mx = ddMax(cur.ddTeam);
+      if (isNaN(w) || w < 5 || w > mx) { await dialog({ title: "Check the wager", text: `The wager must be from $5 to $${mx.toLocaleString()}.`, cancel: false }); return; }
+      snapshot(); cur.ddWager = w; cur.mode = "dd-clue"; sfx.open(); return commit();
+    }
+    case "final-lock": return lockWagers();
+    case "final-think": return finalThink();
+    case "final-judge": snapshot(); state.final.stage = "judge"; sfx.reveal(); return commit();
+    case "results": return showResults();
+    case "back-final": snapshot(); state.screen = "final"; return commit();
+    case "new-game": {
+      const yes = await dialog({ title: "Start a new game?", text: "Scores go back to $0 and the board resets. Patrol names stay.", okText: "New game" });
+      if (yes) { startGame(); }
+      return;
+    }
+  }
+});
+
+$("#teamList").addEventListener("input", () => { readSetup(); save(); });
+document.querySelectorAll("#setup .opts input").forEach((el) => el.addEventListener("change", () => { readSetup(); save(); }));
+$("#addTeam").addEventListener("click", () => {
+  readSetup();
+  if (state.teams.length >= 8) return;
+  const n = state.teams.length;
+  state.teams.push({ name: "Patrol " + (n + 1), color: DEFAULT_COLORS[n % 8], score: 0 });
+  commit();
+});
+$("#startBtn").addEventListener("click", startGame);
+$("#undoBtn").addEventListener("click", undo);
+$("#soundBtn").addEventListener("click", () => { state.settings.sound = !state.settings.sound; commit(); if (state.settings.sound) sfx.tick(); });
+$("#fsBtn").addEventListener("click", toggleFS);
+$("#menuBtn").addEventListener("click", openMenu);
+$("#scrim").addEventListener("click", closeMenu);
+
+document.addEventListener("keydown", (e) => {
+  if (!$("#dialog").classList.contains("hidden")) return;
+  const tag = (e.target.tagName || "").toLowerCase();
+  const typing = tag === "input" || tag === "textarea";
+  if (e.key === "Escape" && !$("#menu").classList.contains("hidden")) { closeMenu(); return; }
+  if (typing) {
+    if (e.key === "Enter") {
+      if (e.target.id === "ddWager") { e.preventDefault(); document.querySelector('[data-act="dd-go"]').click(); }
+      else if (e.target.dataset.fw !== undefined) { e.preventDefault(); lockWagers(); }
+    }
+    return;
+  }
+  if ((e.key === "z" || e.key === "Z") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); return undo(); }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === "u") return undo();
+  if (k === "f") return toggleFS();
+  if (k === "m") { state.settings.sound = !state.settings.sound; return commit(); }
+  const cur = state.current;
+  if (state.screen === "board" && cur) {
+    if (e.code === "Space" || e.key === "Enter") {
+      e.preventDefault();
+      if (cur.mode === "dd-splash") { snapshot(); cur.mode = "dd-wager"; return commit(); }
+      return reveal();
+    }
+    if (e.key === "Escape") { e.preventDefault(); return closeClue(); }
+    const m = /^Digit([1-8])$/.exec(e.code) || /^Numpad([1-8])$/.exec(e.code);
+    if (m) {
+      e.preventDefault();
+      const i = +m[1] - 1;
+      if (cur.mode === "dd-clue") return judge(cur.ddTeam === i ? i : -1, !e.shiftKey);
+      return judge(i, !e.shiftKey);
+    }
+  }
+});
+
+window.addEventListener("resize", () => { const cv = $("#confetti"); if (!cv.classList.contains("hidden")) { cv.width = innerWidth; cv.height = innerHeight; } });
+
+render();
+})();
+</script>
+</body>
+</html>
